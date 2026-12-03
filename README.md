@@ -10,7 +10,7 @@ Snap a meal photo → calories, macros, vitamins & minerals, what's missing, wha
    - `wrangler deploy` → note the URL, e.g. `https://plate-check.<you>.workers.dev`
    - Optional: `wrangler secret put ALLOWED_ORIGIN` = your Pages URL, so only your site can use it.
 2. **Frontend (GitHub Pages)**
-   - In `index.html`, set `API_URL` to the Worker URL and commit.
+   - In `app.html`, set `API_URL` to the Worker URL and commit.
    - Repo → Settings → Pages → Source: `main` branch, root → Save.
 
 Estimates are typically ±20%. Not medical advice.

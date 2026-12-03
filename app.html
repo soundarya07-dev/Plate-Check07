@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Plate Check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700;800&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, practical nutrition coach — clear numbers, no fuss
+   IDEA: a thali plate read back to you, item by item, like a nutrition label
+   PICTURE: the photo itself, with a large calorie dial beside the macro bars
+   COLOUR and TYPE: leaf green ground band, turmeric support, chilli-red accent; Outfit + Inter
+   LAYOUT: upload + profile column, result label column; stacks on phone */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#121611);--card:light-dark(#fff,#1b211a);--ink:light-dark(#18201a,#eef2ea);--mute:light-dark(#5b665c,#a9b4a8);--line:light-dark(#e3e6dc,#2d362c);--leaf:light-dark(#1f6b3a,#5fbf7c);--tur:light-dark(#e7a51b,#f0b938);--chili:light-dark(#d23a2a,#ff6b57);--band:light-dark(#1f6b3a,#16301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+.top{background:var(--band);color:#f4f7ef;padding:28px max(5vw,16px) 24px}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:800}.top p{margin:6px 0 0;opacity:.85;max-width:62ch}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 48px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px}
+@media(max-width:860px){.wrap{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card+.card{margin-top:16px}
+h2{font-size:22px;margin-bottom:12px}
+.drop{display:grid;place-items:center;text-align:center;min-height:240px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;overflow:hidden;position:relative;background:light-dark(#f3f5ee,#161c15)}
+.drop img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.drop.has span{display:none}
+.drop:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--tur);outline-offset:2px}
+label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin:10px 0 4px}
+input,select,textarea{width:100%;font:16px Inter,sans-serif;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:0 12px}
+button{font:700 16px Outfit,sans-serif;min-height:48px;border-radius:12px;border:0;padding:0 20px;cursor:pointer}
+.go{background:var(--chili);color:#fff;width:100%;margin-top:16px;font-size:18px}
+.go:disabled{opacity:.5;cursor:wait}
+.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);min-height:40px;font-size:14px}
+details summary{cursor:pointer;font-weight:600;font-family:Outfit,sans-serif;font-size:18px;min-height:32px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:520px){.head{grid-template-columns:minmax(0,1fr)}}
+.dial{width:170px;height:170px;position:relative;margin:auto}.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font:800 40px Outfit,sans-serif;line-height:1}
+.dial b small{font:600 13px Inter,sans-serif;color:var(--mute);margin-top:4px}
+.bar{margin:8px 0}.bar div{display:flex;justify-content:space-between;font-size:14px}.bar i{display:block;height:10px;border-radius:6px;background:var(--line);margin-top:4px;overflow:hidden}.bar i s{display:block;height:100%;border-radius:6px}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;white-space:nowrap}
+.micro{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.micro div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px}.micro b{display:block;font-family:Outfit;font-size:18px}
+.lo{border-color:var(--chili)!important}.ok{border-color:var(--leaf)!important}
+ul.tips{padding-left:20px;margin:6px 0}ul.tips li{margin:4px 0}
+.act{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.act div{background:light-dark(#fff6dd,#2a2612);border-radius:12px;padding:12px}.act b{font-family:Outfit;font-size:20px;display:block}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--line);margin-left:6px}
+.empty{color:var(--mute);text-align:center;padding:48px 12px}
+.log{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.log span{font-size:14px}
+.err{color:var(--chili);font-weight:600}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mute)}}
+@media(prefers-reduced-motion:no-preference){.dial circle.v{transition:stroke-dasharray .8s ease}}
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;padding:14px max(5vw,16px);background:var(--band);color:#f4f7ef;border-bottom:1px solid rgba(255,255,255,.15)}.nav a{color:inherit;text-decoration:none;font-weight:600;margin-left:16px;font-size:15px}.nav .brand{font:800 22px Outfit,sans-serif;margin:0}.nav .cta{background:var(--chili);padding:8px 14px;border-radius:10px}
+footer.ft{padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<nav class="nav"><a href="./" class="brand">Plate Check</a><div><a href="./#how">How it works</a><a href="./#features">Features</a><a href="./#faq">FAQ</a><a href="app.html" class="cta">Open app</a></div></nav>
+<header class="top"><h1>Meal analyser</h1><p>Snap your meal. Get calories and nutrients, what's missing, what to add next, and how to stay active after it.</p></header>
+<main class="wrap">
+<section>
+ <div class="card">
+  <h2>Your meal</h2>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload meal photo"><span><b style="font-family:Outfit;font-size:20px">Tap to add a photo</b><br><span class="hint">or drop an image here</span></span><img id="prev" alt="" hidden></div>
+  <input type="file" id="file" accept="image/*" hidden>
+  <div class="row">
+   <div><label for="meal">Meal</label><select id="meal"><option>Breakfast</option><option selected>Lunch</option><option>Evening snack</option><option>Dinner</option><option>Snack</option></select></div>
+   <div><label for="eaten">How much did you eat?</label><select id="eaten"><option value="all">All of it</option><option value="3/4">About 3/4</option><option value="half">About half</option><option value="extra">Plus a second helping</option></select></div>
+  </div>
+  <label for="note">Anything the photo can't show (optional)</label>
+  <textarea id="note" rows="2" placeholder="e.g. 2 rotis with ghee, dal cooked in 1 tsp oil, sweet tea"></textarea>
+  <button class="go" id="go" disabled>Analyse meal</button>
+  <p class="hint" id="status"></p>
+ </div>
+ <div class="card">
+  <details id="prof" open><summary>About you (for accurate targets)</summary>
+  <div class="row">
+   <div><label for="age">Age</label><input id="age" type="number" inputmode="numeric" placeholder="35"></div>
+   <div><label for="sex">Sex</label><select id="sex"><option value="">—</option><option>Male</option><option>Female</option></select></div>
+   <div><label for="wt">Weight (kg)</label><input id="wt" type="number" inputmode="decimal" placeholder="72"></div>
+   <div><label for="ht">Height (cm)</label><input id="ht" type="number" inputmode="decimal" placeholder="172"></div>
+   <div><label for="lvl">Daily activity</label><select id="lvl"><option value="sedentary">Desk job, little walking</option><option value="light">Light (some walking)</option><option value="moderate">Moderate (site visits / 3-4 workouts)</option><option value="active">Very active</option></select></div>
+   <div><label for="goal">Goal</label><select id="goal"><option value="maintain">Maintain weight</option><option value="lose">Lose fat</option><option value="gain">Build muscle</option></select></div>
+  </div>
+  <label for="diet">Diet / conditions to respect</label>
+  <input id="diet" placeholder="e.g. vegetarian, low sugar, knee pain — no running">
+  <p class="hint">Saved only in this browser. Leave blank and estimates use an average adult.</p>
+  </details>
+ </div>
+ <div class="card">
+  <h2>Today so far</h2>
+  <div class="log" id="log"><span class="hint">No meals logged yet today.</span></div>
+ </div>
+</section>
+<section id="out" class="card" aria-live="polite"><div class="empty"><h3 style="font-size:24px;margin-bottom:8px">Your results appear here</h3>Add a photo of your plate and tap Analyse. Works best with the whole plate in view, from above, in good light.</div></section>
+</main>
+<footer class="ft">© 2026 Plate Check · Estimates only, not medical advice.</footer>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+let blob=null,sample=null;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const pf=['age','sex','wt','ht','lvl','goal','diet'];
+const saved=store.get('pc_prof',{});pf.forEach(k=>{if(saved[k]!=null)$(k).value=saved[k];$(k).addEventListener('change',()=>{const p={};pf.forEach(x=>p[x]=$(x).value);store.set('pc_prof',p)})});
+if(saved.wt)$('prof').open=false;
+
+function renderLog(){const L=store.get('pc_log',{});const t=L[today()]||[];
+ if(!t.length){$('log').innerHTML='<span class="hint">No meals logged yet today.</span>';return}
+ const tot=t.reduce((a,m)=>a+num(m.kcal),0);
+ $('log').innerHTML=t.map(m=>`<span class="tag">${esc(m.meal)} · ${Math.round(num(m.kcal))} kcal</span>`).join('')+`<span><b>${Math.round(tot)} kcal</b> total</span><button class="ghost" id="clr">Clear today</button>`;
+ $('clr').onclick=()=>{const L=store.get('pc_log',{});delete L[today()];store.set('pc_log',L);renderLog()}}
+renderLog();
+
+function setFile(f){if(!f||!f.type.startsWith('image/'))return;blob=f;const img=$('prev');img.src=URL.createObjectURL(f);img.hidden=false;$('drop').classList.add('has');$('go').disabled=!sample;$('status').textContent=sample?'':'Connecting…'}
+$('drop').onclick=()=>$('file').click();
+$('drop').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('file').click()}};
+$('file').onchange=e=>setFile(e.target.files[0]);
+$('drop').ondragover=e=>e.preventDefault();
+$('drop').ondrop=e=>{e.preventDefault();setFile(e.dataTransfer.files[0])};
+
+async function shrink(f){const bmp=await createImageBitmap(f);const s=Math.min(1,1280/Math.max(bmp.width,bmp.height));const c=document.createElement('canvas');c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.85))}
+
+// Set this to your Cloudflare Worker URL after deploying worker.js
+const API_URL='https://plate-check.YOUR-SUBDOMAIN.workers.dev';
+sample=true;
+async function toB64(b){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(b)})}
+function prompt(){const p={};pf.forEach(k=>p[k]=$(k).value);const L=store.get('pc_log',{})[today()]||[];
+ return `You are a careful nutritionist (Indian and global foods). Look at the meal photo.
+Meal: ${$('meal').value}. Portion eaten: ${$('eaten').value}. User note: ${$('note').value||'none'}.
+User profile: age ${p.age||'?'}, sex ${p.sex||'?'}, weight ${p.wt||'?'} kg, height ${p.ht||'?'} cm, activity ${p.lvl}, goal ${p.goal}, diet/conditions: ${p.diet||'none'}.
+Earlier meals today: ${L.map(m=>m.meal+' '+Math.round(m.kcal)+' kcal ('+(m.items||[]).join(', ')+')').join('; ')||'none'}.
+Identify each food, estimate portion in g/ml and household units, and estimate nutrition. If profile is missing, assume an average adult. Compute daily targets from profile (Mifflin-St Jeor + activity, adjusted for goal).
+Return ONLY JSON, no prose, with this shape:
+{"items":[{"name":"","portion":"","kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0}],
+"totals":{"kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0,"sodium_mg":0},
+"micros":[{"name":"Iron","amount":"","pct_daily":0}],  (6-8 key vitamins/minerals)
+"daily_target":{"kcal":0,"protein_g":0,"carbs_g":0,"fat_g":0,"fiber_g":0},
+"confidence":"low|medium|high","assumptions":"one short sentence",
+"missing":["what this meal lacks, short"],
+"next_meal":["specific foods to add next meal, with amounts, fitting diet"],
+"activity":[{"name":"","minutes":0,"kcal":0,"when":"","why":""}], (3-4 options sized to burn roughly the surplus or support goal; respect conditions; use body weight for kcal)
+"steps":0, (step target for rest of day)
+"ask":["extra info that would make the estimate more accurate"]}`}
+
+const ring=(v,t)=>{const p=Math.max(0,Math.min(1,t?v/t:0)),C=2*Math.PI*70;return `<svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle class="v" cx="85" cy="85" r="70" fill="none" stroke="var(--chili)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg>`};
+const bar=(n,v,t,c,u='g')=>`<div class="bar"><div><span>${n}</span><span><b>${Math.round(v)}${u}</b>${t?` / ${Math.round(t)}${u}`:''}</span></div><i><s style="width:${t?Math.min(100,v/t*100):0}%;background:${c}"></s></i></div>`;
+
+function show(d){const T=d.totals||{},G=d.daily_target||{};
+ $('out').innerHTML=`<div class="head"><div class="dial">${ring(num(T.kcal),num(G.kcal))}<b>${Math.round(num(T.kcal))}<small>kcal${G.kcal?' of '+Math.round(num(G.kcal))+'/day':''}</small></b></div>
+ <div><h2>${esc($('meal').value)} breakdown <span class="tag">${esc(d.confidence||'')} confidence</span></h2>
+ ${bar('Protein',num(T.protein_g),num(G.protein_g),'var(--leaf)')}${bar('Carbs',num(T.carbs_g),num(G.carbs_g),'var(--tur)')}${bar('Fat',num(T.fat_g),num(G.fat_g),'var(--chili)')}${bar('Fibre',num(T.fiber_g),num(G.fiber_g),'#7a8f3a')}
+ <p class="hint">Sugar ${Math.round(num(T.sugar_g))} g · Sodium ${Math.round(num(T.sodium_mg))} mg · bars show share of your daily target</p></div></div>
+ <h3 style="margin:20px 0 6px;font-size:20px">What's on the plate</h3>
+ <table class="stack"><thead><tr><th>Food</th><th>Portion</th><th class="n">kcal</th><th class="n">Protein</th><th class="n">Carbs</th><th class="n">Fat</th></tr></thead><tbody>
+ ${(d.items||[]).map(i=>`<tr><td>${esc(i.name)}</td><td>${esc(i.portion)}</td><td class="n">${Math.round(num(i.kcal))}</td><td class="n">${Math.round(num(i.protein_g))} g</td><td class="n">${Math.round(num(i.carbs_g))} g</td><td class="n">${Math.round(num(i.fat_g))} g</td></tr>`).join('')}</tbody></table>
+ <h3 style="margin:20px 0 8px;font-size:20px">Vitamins & minerals</h3>
+ <div class="micro">${(d.micros||[]).map(m=>`<div class="${num(m.pct_daily)<15?'lo':num(m.pct_daily)>=30?'ok':''}"><span>${esc(m.name)}</span><b>${esc(m.amount)}</b><span class="hint">${Math.round(num(m.pct_daily))}% of day</span></div>`).join('')}</div>
+ <h3 style="margin:20px 0 4px;font-size:20px">What's missing</h3><ul class="tips">${(d.missing||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3 style="margin:16px 0 4px;font-size:20px">Add to your next meal</h3><ul class="tips">${(d.next_meal||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+ <h3 style="margin:20px 0 8px;font-size:20px">Stay active after this meal${d.steps?` <span class="tag">aim for ${Math.round(num(d.steps)).toLocaleString()} more steps today</span>`:''}</h3>
+ <div class="act">${(d.activity||[]).map(a=>`<div><b>${esc(a.name)}</b>${Math.round(num(a.minutes))} min · ~${Math.round(num(a.kcal))} kcal<br><span class="hint">${esc(a.when)}${a.why?' — '+esc(a.why):''}</span></div>`).join('')}</div>
+ ${(d.ask||[]).length?`<h3 style="margin:20px 0 4px;font-size:20px">Tell me more for a sharper estimate</h3><ul class="tips">${d.ask.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="hint">Add these in the note box and tap Analyse again.</p>`:''}
+ <p class="hint" style="margin-top:16px">${esc(d.assumptions||'')} Photo estimates are typically within ±20%; hidden oil, ghee and sugar are the usual gaps. Not medical advice.</p>`}
+
+$('go').onclick=async()=>{if(!blob||!sample)return;$('go').disabled=true;$('status').textContent='Reading your plate…';
+ try{const img=await shrink(blob);const res=await fetch(API_URL,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({prompt:prompt(),image:await toB64(img)})});
+  if(!res.ok)throw{message:'Analysis failed ('+res.status+'). Check the API URL and key.'};const r=await res.json();
+  const m=r.text.match(/\{[\s\S]*\}/);if(!m)throw{message:'Could not read the answer. Try again.'};
+  const d=JSON.parse(m[0]);show(d);$('status').textContent='Logged to today.';
+  const L=store.get('pc_log',{});(L[today()]=L[today()]||[]).push({meal:$('meal').value,kcal:num(d.totals?.kcal),items:(d.items||[]).map(i=>String(i.name))});store.set('pc_log',L);renderLog();
+ }catch(e){$('status').innerHTML='<span class="err"></span>';$('status').firstChild.textContent=(e.message||'Something went wrong. Try again.')}
+ finally{$('go').disabled=false}};
+}
+</script>
+</body></html>
