@@ -153,6 +153,13 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
 .mpc .k{margin-top:auto;display:flex;justify-content:space-between;font-weight:700}
 .scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
 .recipe .tag{color:#fff}
+.rnav{display:flex;align-items:center;gap:8px}.ib.sm{width:38px;height:38px}.ib.sm svg{width:18px;height:18px}
+.recipe{cursor:pointer}
+.dots{display:flex;justify-content:center;gap:6px;margin-top:10px}.dots i{width:7px;height:7px;border-radius:4px;background:var(--line);transition:width .2s}.dots i.on{width:20px;background:var(--sage)}
+.rrow{grid-template-columns:84px minmax(0,1fr)!important;align-items:start}.rth{width:84px;height:84px;border-radius:18px;display:grid;place-items:center;overflow:hidden;padding:6px}
+.rrow .ld{grid-column:auto}.rrow .tags{display:block;margin-top:6px}
+.rrow.hl{animation:hl 1.8s}@keyframes hl{0%{background:color-mix(in srgb,var(--sage) 25%,transparent)}100%{background:transparent}}
+#rList .rrow{scroll-margin-top:20px}.rrow .ln{flex:1;min-width:0}.rrow .lk{flex:none}.rrow>div{overflow:hidden}
 </style></head><body>
 <div class="app">
 
@@ -184,9 +191,10 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
  <div class="sh"><h2>Meal plan</h2><button class="hint" id="mpAll">View all ›</button></div>
  <p class="hint" style="margin:-6px 2px 10px" id="mpSub"></p>
  <div class="scroller" id="mp"></div>
- <div class="sh"><h2>Recipe vault</h2><button class="hint" id="rAll">View all</button></div>
+ <div class="sh"><h2>Recipe vault</h2><div class="rnav"><button class="ib sm" id="rPrev" aria-label="Previous recipe"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib sm" id="rNext" aria-label="Next recipe"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="hint" id="rAll">View all ›</button></div></div>
  <p class="hint" style="margin:-6px 2px 10px" id="rSub"></p>
  <div class="scroller" id="rv"></div>
+ <div class="dots" id="rDots"></div>
 </section>
 
 <!-- COACH -->
@@ -349,7 +357,8 @@ const R=[
  {n:'Moong dal khichdi',t:'Dinner',k:380,p:15,c:'#d8b65a',d:'1 cup khichdi with moong dal and vegetables, 1 tsp ghee.'},
  {n:'Tofu stir-fry with quinoa',t:'Dinner',k:400,p:24,c:'#8a9a4b',d:'120 g tofu with capsicum, beans and 3/4 cup cooked quinoa.'}];
 let rvList=[];
-const rCard=r=>`<div class="recipe" style="background:radial-gradient(circle at 70% 30%,${r.c}cc,${r.c}44 45%,#1a1b1a 80%)"><span class="tag">${r.t.toLowerCase()}</span><svg viewBox="0 0 200 120" style="position:absolute;right:-10px;top:20px;width:62%;opacity:.9"><ellipse cx="100" cy="70" rx="92" ry="40" fill="#f3efe6"/><ellipse cx="100" cy="66" rx="74" ry="30" fill="${r.c}"/><circle cx="78" cy="60" r="7" fill="#e0533a"/><circle cx="112" cy="70" r="6" fill="#5d9b3a"/><circle cx="125" cy="56" r="5" fill="#f0c94a"/><circle cx="92" cy="76" r="5" fill="#5d9b3a"/></svg><h3>${esc(r.n)}</h3><p>${r.sv&&r.sv!==1?r.sv+'× serving · ':''}${Math.round(r.k*(r.sv||1))} kcal · ${Math.round(r.p*(r.sv||1))} g protein${r.fit?' · <b>fits</b>':''}</p></div>`;
+const plate=(c,w)=>`<svg viewBox="0 0 200 120" style="width:${w}"><ellipse cx="100" cy="70" rx="92" ry="40" fill="#f3efe6"/><ellipse cx="100" cy="66" rx="74" ry="30" fill="${c}"/><circle cx="78" cy="60" r="7" fill="#e0533a"/><circle cx="112" cy="70" r="6" fill="#5d9b3a"/><circle cx="125" cy="56" r="5" fill="#f0c94a"/><circle cx="92" cy="76" r="5" fill="#5d9b3a"/></svg>`;
+const rCard=r=>`<div class="recipe" role="button" tabindex="0" data-rid="${R.findIndex(x=>x.n===r.n)}" style="background:radial-gradient(circle at 70% 30%,${r.c}cc,${r.c}44 45%,#1a1b1a 80%)"><span class="tag">${r.t.toLowerCase()}</span><svg viewBox="0 0 200 120" style="position:absolute;right:-10px;top:20px;width:62%;opacity:.9"><ellipse cx="100" cy="70" rx="92" ry="40" fill="#f3efe6"/><ellipse cx="100" cy="66" rx="74" ry="30" fill="${r.c}"/><circle cx="78" cy="60" r="7" fill="#e0533a"/><circle cx="112" cy="70" r="6" fill="#5d9b3a"/><circle cx="125" cy="56" r="5" fill="#f0c94a"/><circle cx="92" cy="76" r="5" fill="#5d9b3a"/></svg><h3>${esc(r.n)}</h3><p>${r.sv&&r.sv!==1?r.sv+'× serving · ':''}${Math.round(r.k*(r.sv||1))} kcal · ${Math.round(r.p*(r.sv||1))} g protein${r.fit?' · <b>fits</b>':''}</p></div>`;
 
 /* ---- render ---- */
 const C=2*Math.PI*64;
@@ -401,8 +410,8 @@ function render(){
   $('rSub').textContent=light?(left<=0?"You've reached today's "+k.toLocaleString()+' kcal, so light options only':'Only '+Math.max(0,left)+' kcal left, so light options'):next+' ideas · about '+bud+' kcal of your '+Math.max(0,left)+' kcal left';
   rvList=light?R.filter(r=>r.k<=160).map(r=>({...r,sv:1,fit:false})):pick.slice(0,6)}
  const hr=new Date().getHours(),slot=hr<11?'Breakfast':hr<16?'Lunch':hr<19?'Snack':'Dinner';
- $('rv').innerHTML=rvList.map(rCard).join('');
- $('rList').innerHTML=R.map(r=>`<div class="lr"><b class="ln">${esc(r.n)}</b><span class="lk">${r.k} kcal</span><p class="ld">${esc(r.d)}</p><span class="tags"><span class="lt">${r.t}</span><span class="lt">${r.p} g protein</span></span></div>`).join('');
+ $('rv').innerHTML=rvList.map(rCard).join('');if(window.rvDots)setTimeout(()=>rvDots(),0);
+ $('rList').innerHTML=R.map((r,ix)=>`<div class="lr rrow" id="rec-${ix}"><span class="rth" style="background:radial-gradient(circle at 60% 40%,${r.c}aa,${r.c}33 70%)">${plate(r.c,'100%')}</span><div style="min-width:0"><div style="display:flex;justify-content:space-between;gap:10px"><b class="ln">${esc(r.n)}</b><span class="lk">${r.k} kcal</span></div><p class="ld">${esc(r.d)}</p><span class="tags"><span class="lt">${r.t}</span><span class="lt">${r.p} g protein</span></span></div></div>`).join('');
  $('pT').textContent=k+' kcal · protein '+mt.protein+' g · carbs '+mt.carbs+' g · fat '+mt.fat+' g · fibre '+mt.fiber+' g';
  // history
  const rows=[];for(let i=0;i<7;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const x=D(key(dt));rows.push(`<div class="meal"><b>${dt.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b><span class="hint" style="text-align:right">${Math.round(sum(x.meals,'kcal'))} kcal · ${x.steps.toLocaleString()} steps<br>${(x.water.reduce((a,b)=>a+b,0)/1000).toFixed(1)} L · ${num(x.sleep)} h sleep</span></div>`)}
@@ -453,7 +462,7 @@ $('mOpen').onclick=()=>openNut();
 $('mealList').onclick=e=>{const i=e.target.dataset.del;if(i==null){openNut();return}const d=D();d.meals.splice(+i,1);saveD(d);render()};
 $('scN').onclick=()=>({Steps:()=>$('stEdit').click(),Water:()=>$('waAdd').click(),Sleep:()=>$('tSleep').click(),Workout:()=>$('tWork').click(),Protein:()=>$('btnScan').click(),Weight:()=>$('tWeight').click(),Mood:()=>$('tMood').click()}[$('scN').dataset.n]||(()=>{}))();
 $('hwOpen').onclick=()=>go('health');$('hwCard').onclick=()=>go('health');
-$('rAll').onclick=()=>go('plan');
+$('rAll').onclick=()=>{go('plan');setTimeout(()=>$('rList').scrollIntoView({behavior:'smooth'}),60)};
 
 /* ---- logging ---- */
 const slotNow=()=>{const h=new Date().getHours();return h<11?'Breakfast':h<16?'Lunch':h<19?'Snack':'Dinner'};
@@ -604,8 +613,17 @@ function planHome(){const k=target(),pl=S.get('plan_'+TK,null),M=(pl&&pl.meals)|
 function planPage(j){$('pOut').style.display='block';$('pOut').innerHTML='<b>Today\'s plan</b>'+(j.meals||[]).map(m=>`<div class="lr"><b class="ln">${esc(m.meal)}</b><span class="lk">${Math.round(num(m.kcal))} kcal</span><p class="ld">${esc(m.items)}</p><span class="tags"><span class="lt">${Math.round(num(m.protein_g))} g protein</span></span></div>`).join('')+((j.tips||[]).length?`<h3>Tips</h3><ul>${j.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')}
 $('mpAll').onclick=()=>go('plan');
 {const pl=S.get('plan_'+TK,null);if(pl)planPage(pl)}
+
+/* recipe slider */
+const rvEl=$('rv'),cardW=()=>{const c=rvEl.firstElementChild;return c?c.getBoundingClientRect().width+12:300};
+window.rvDots=()=>{const n=rvEl.children.length,ix=Math.round(rvEl.scrollLeft/cardW());$('rDots').innerHTML=Array.from({length:n},(_,i)=>`<i class="${i===ix?'on':''}"></i>`).join('');$('rPrev').disabled=ix<=0;$('rNext').disabled=ix>=n-1};
+$('rPrev').onclick=()=>rvEl.scrollBy({left:-cardW(),behavior:'smooth'});$('rNext').onclick=()=>rvEl.scrollBy({left:cardW(),behavior:'smooth'});
+rvEl.addEventListener('scroll',()=>{clearTimeout(rvEl._t);rvEl._t=setTimeout(window.rvDots,80)});
+const openRec=ix=>{go('plan');setTimeout(()=>{const e=$('rec-'+ix);if(e){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl')}},60)};
+rvEl.onclick=e=>{const c=e.target.closest('[data-rid]');if(c)openRec(+c.dataset.rid)};
+rvEl.onkeydown=e=>{if(e.key==='Enter'){const c=e.target.closest('[data-rid]');if(c)openRec(+c.dataset.rid)}};
 applyBg(P().bg);
-render();planHome();
+render();window.rvDots();planHome();
 
 /* ---- accounts (on-device) ---- */
 async function hash(pw,salt){const t=new TextEncoder().encode(salt+':'+pw);if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',t);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=0;for(const c of t)h=(h*31+c)|0;return String(h)}
