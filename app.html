@@ -336,8 +336,20 @@ const R=[
  {n:'Grilled chicken with sautéed veg',t:'Dinner',k:390,p:38,c:'#b7652b',d:'150 g chicken breast marinated in curd and spices, grilled; beans, carrot and broccoli on the side.'},
  {n:'Palak dal with millet roti',t:'Dinner',k:360,p:17,c:'#4f7a3a',d:'Toor dal cooked with spinach and garlic tadka; one jowar or ragi roti.'},
  {n:'Sprouts chaat',t:'Snack',k:160,p:10,c:'#7fa04a',d:'Steamed mixed sprouts with onion, tomato, chaat masala and lemon.'},
- {n:'Roasted chana and buttermilk',t:'Snack',k:180,p:10,c:'#c78f4b',d:'30 g roasted chana with a glass of spiced chaas.'}];
-const rCard=r=>`<div class="recipe" style="background:radial-gradient(circle at 70% 30%,${r.c}cc,${r.c}44 45%,#1a1b1a 80%)"><span class="tag">${r.t.toLowerCase()}</span><svg viewBox="0 0 200 120" style="position:absolute;right:-10px;top:20px;width:62%;opacity:.9"><ellipse cx="100" cy="70" rx="92" ry="40" fill="#f3efe6"/><ellipse cx="100" cy="66" rx="74" ry="30" fill="${r.c}"/><circle cx="78" cy="60" r="7" fill="#e0533a"/><circle cx="112" cy="70" r="6" fill="#5d9b3a"/><circle cx="125" cy="56" r="5" fill="#f0c94a"/><circle cx="92" cy="76" r="5" fill="#5d9b3a"/></svg><h3>${esc(r.n)}</h3><p>${r.k} kcal · ${r.p} g protein</p></div>`;
+ {n:'Roasted chana and buttermilk',t:'Snack',k:180,p:10,c:'#c78f4b',d:'30 g roasted chana with a glass of spiced chaas.'}, {n:'Idli sambar',t:'Breakfast',k:250,p:9,c:'#e8d9b0',d:'3 idlis with 1 bowl sambar and a spoon of coconut chutney.'},
+ {n:'Masala oats with veggies',t:'Breakfast',k:230,p:8,c:'#c9a24f',d:'40 g oats cooked with onion, tomato, peas and spices.'},
+ {n:'Egg bhurji with toast',t:'Breakfast',k:330,p:20,c:'#e8b93a',d:'2 eggs scrambled with onion and chilli, 2 slices whole wheat toast.'},
+ {n:'Curd rice with cucumber',t:'Lunch',k:340,p:10,c:'#eee6d2',d:'3/4 cup rice mixed with 150 g curd, tempered, with grated cucumber.'},
+ {n:'Chicken curry with rice',t:'Lunch',k:560,p:34,c:'#a9461f',d:'150 g home-style chicken curry, 3/4 cup rice and salad.'},
+ {n:'Veg pulao with raita',t:'Lunch',k:430,p:12,c:'#d9a441',d:'1 cup vegetable pulao with a bowl of cucumber raita.'},
+ {n:'Fruit and nuts bowl',t:'Snack',k:200,p:5,c:'#d1495b',d:'1 cup papaya or apple with 8 almonds and 2 walnut halves.'},
+ {n:'Greek-style curd with seeds',t:'Snack',k:150,p:12,c:'#e9e4d8',d:'150 g hung curd with 1 tsp chia and flax seeds.'},
+ {n:'Clear vegetable soup',t:'Snack',k:90,p:4,c:'#7aa35a',d:'A large bowl of clear soup with beans, carrot and cabbage.'},
+ {n:'Fish curry with millet roti',t:'Dinner',k:420,p:32,c:'#c0612b',d:'150 g fish in a light tomato-coconut curry with one ragi roti.'},
+ {n:'Moong dal khichdi',t:'Dinner',k:380,p:15,c:'#d8b65a',d:'1 cup khichdi with moong dal and vegetables, 1 tsp ghee.'},
+ {n:'Tofu stir-fry with quinoa',t:'Dinner',k:400,p:24,c:'#8a9a4b',d:'120 g tofu with capsicum, beans and 3/4 cup cooked quinoa.'}];
+let rvList=[];
+const rCard=r=>`<div class="recipe" style="background:radial-gradient(circle at 70% 30%,${r.c}cc,${r.c}44 45%,#1a1b1a 80%)"><span class="tag">${r.t.toLowerCase()}</span><svg viewBox="0 0 200 120" style="position:absolute;right:-10px;top:20px;width:62%;opacity:.9"><ellipse cx="100" cy="70" rx="92" ry="40" fill="#f3efe6"/><ellipse cx="100" cy="66" rx="74" ry="30" fill="${r.c}"/><circle cx="78" cy="60" r="7" fill="#e0533a"/><circle cx="112" cy="70" r="6" fill="#5d9b3a"/><circle cx="125" cy="56" r="5" fill="#f0c94a"/><circle cx="92" cy="76" r="5" fill="#5d9b3a"/></svg><h3>${esc(r.n)}</h3><p>${r.sv&&r.sv!==1?r.sv+'× serving · ':''}${Math.round(r.k*(r.sv||1))} kcal · ${Math.round(r.p*(r.sv||1))} g protein${r.fit?' · <b>fits</b>':''}</p></div>`;
 
 /* ---- render ---- */
 const C=2*Math.PI*64;
@@ -381,9 +393,15 @@ function render(){
  $('scV').textContent=sc+'%';$('scR').setAttribute('stroke-dasharray',`${C2*sc/100} ${C2}`);$('scT').textContent=sc>=80?'Great day':sc>=50?'On track':'Needs a push';
  const nx=parts.slice().sort((a,b)=>a[1]-b[1])[0];$('scN').textContent='Next up: '+nx[0];$('scN').dataset.n=nx[0];
  // recipes
- $('rSub').textContent='Picks for your '+k.toLocaleString()+' kcal plan';
+ {const hr2=new Date().getHours(),order=['Breakfast','Lunch','Snack','Dinner'],cur=hr2<11?0:hr2<16?1:hr2<19?2:3,done=new Set(d.meals.map(m=>m.meal));
+  const left2=order.slice(cur).filter(m=>!done.has(m)),next=left2[0]||'Snack',wt={Breakfast:.25,Lunch:.35,Snack:.12,Dinner:.28},share=left2.reduce((a,m)=>a+wt[m],0)||.12;
+  const bud=Math.round(Math.max(0,left)*(wt[next]/share));
+  const pick=R.map(r=>{let sv=1;if(bud>0){const want=bud/r.k;sv=want>=1.75?2:want>=1.25?1.5:(want<.75&&r.k>250)?.5:1}const kc=r.k*sv;return{...r,sv,fit:kc<=bud*1.1,score:(r.t===next?0:400)+Math.abs(bud-kc)+(kc>bud*1.1?1000:0)}}).sort((a,b)=>a.score-b.score);
+  const light=bud<120;
+  $('rSub').textContent=light?(left<=0?"You've reached today's "+k.toLocaleString()+' kcal, so light options only':'Only '+Math.max(0,left)+' kcal left, so light options'):next+' ideas · about '+bud+' kcal of your '+Math.max(0,left)+' kcal left';
+  rvList=light?R.filter(r=>r.k<=160).map(r=>({...r,sv:1,fit:false})):pick.slice(0,6)}
  const hr=new Date().getHours(),slot=hr<11?'Breakfast':hr<16?'Lunch':hr<19?'Snack':'Dinner';
- $('rv').innerHTML=R.filter(r=>r.t===slot).concat(R.filter(r=>r.t!==slot)).slice(0,4).map(rCard).join('');
+ $('rv').innerHTML=rvList.map(rCard).join('');
  $('rList').innerHTML=R.map(r=>`<div class="lr"><b class="ln">${esc(r.n)}</b><span class="lk">${r.k} kcal</span><p class="ld">${esc(r.d)}</p><span class="tags"><span class="lt">${r.t}</span><span class="lt">${r.p} g protein</span></span></div>`).join('');
  $('pT').textContent=k+' kcal · protein '+mt.protein+' g · carbs '+mt.carbs+' g · fat '+mt.fat+' g · fibre '+mt.fiber+' g';
  // history
