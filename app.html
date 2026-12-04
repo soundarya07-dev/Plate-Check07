@@ -145,6 +145,9 @@ nav.tabs{background:var(--nav)!important}nav .plus{border-color:var(--bg)!import
 .shh{position:sticky;top:-20px;background:var(--card);z-index:2;padding:8px 0;display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .mc{scroll-margin-top:16px}
 html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}html[data-bg=light] .tot span[style*='#12263a']{background:#e1efff!important}html[data-bg=light] .tot span[style*='#3a2512']{background:#ffeedd!important}html[data-bg=light] .tot span[style*='#123122']{background:#dff5e8!important}
+.hwc{display:grid;grid-template-columns:76px minmax(0,1fr) 16px;gap:14px;align-items:center;width:100%;text-align:left}
+.hwm{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.hwm span{display:block;font-size:12px;font-weight:600}.hwm b{font-size:17px;white-space:nowrap}
+.hwa{font-size:24px;color:var(--mute)}
 </style></head><body>
 <div class="app">
 
@@ -167,7 +170,46 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
  <div class="sh"><h2>Meals today</h2><button class="hint" id="mOpen">Daily meals ›</button></div>
  <div class="card clk" id="mealList"></div>
 
- <div class="sh"><h2>Health &amp; wellness</h2></div>
+ <div class="sh"><h2>Health &amp; wellness</h2><button class="hint" id="hwOpen">View all ›</button></div>
+ <button class="card hwc" id="hwCard">
+  <div class="ring" style="width:76px;height:76px"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="var(--line)" stroke-width="14"/><circle id="hwR" cx="75" cy="75" r="62" fill="none" stroke="var(--sage)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 999"/></svg><div><b id="hwS" style="font-size:18px">0%</b></div></div>
+  <div class="hwm"><div><span style="color:var(--org)">Steps</span><b id="hw1">0</b></div><div><span style="color:var(--blue)">Water</span><b id="hw2">0 L</b></div><div><span style="color:#5a8fd8">Sleep</span><b id="hw3">0 h</b></div><div><span style="color:var(--grn)">Weight</span><b id="hw4">—</b></div></div>
+  <span class="hwa">›</span>
+ </button>
+ <div class="sh"><h2>Recipe vault</h2><button class="hint" id="rAll">View all</button></div>
+ <p class="hint" style="margin:-6px 2px 10px" id="rSub"></p>
+ <div class="scroller" id="rv"></div>
+</section>
+
+<!-- COACH -->
+<section class="view" id="v-coach">
+ <div class="sh" style="margin-top:4px;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 style="flex:1">Coach</h2><button class="ghost" id="cClear">Clear</button></div>
+ <p class="hint">Ask about your meals, targets, workouts or what to eat next. Your coach sees today's numbers.</p>
+ <div class="chat" id="chat" style="margin-top:14px"></div>
+ <div class="sugg" id="sugg"></div>
+ <form class="cin" id="cForm"><input id="cIn" placeholder="Ask your coach…" autocomplete="off"><button>Send</button></form>
+</section>
+
+<!-- PLAN -->
+<section class="view" id="v-plan">
+ <div class="sh" style="margin-top:4px;justify-content:flex-start;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Plan</h2></div>
+ <div class="card"><b>Daily target</b><p class="hint" id="pT"></p>
+  <button class="go" id="pGen">Make today's meal plan</button><p class="hint" id="pS" style="margin-top:8px"></p></div>
+ <div class="card res" id="pOut" style="margin-top:12px;display:none"></div>
+ <div class="sh"><h2>All recipes</h2></div>
+ <div class="card" id="rList"></div>
+</section>
+
+<!-- NUTRITION -->
+<section class="view" id="v-nut">
+ <div class="nt"><button class="ib" id="nBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <div class="seg3" id="nSeg"><button data-r="D" class="on">D</button><button data-r="W">W</button><button data-r="M">M</button></div>
+  <button class="ib" id="nShare" aria-label="Copy day summary"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg></button></div>
+ <div id="nBody"></div>
+</section>
+<!-- HEALTH -->
+<section class="view" id="v-health">
+ <div class="sh" style="margin-top:4px;justify-content:flex-start;gap:12px"><button class="ib" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Health &amp; wellness</h2></div>
  <div class="card steps">
   <div class="th"><span class="ic" style="background:#3b2610"><svg viewBox="0 0 24 24" stroke="var(--org)"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Steps today<span style="margin-left:auto;color:var(--org);font-size:14px" id="stMeta"></span></div>
   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;gap:10px">
@@ -204,36 +246,7 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
   <button class="pill" id="scN">Next</button>
  </div>
 
- <div class="sh"><h2>Recipe vault</h2><button class="hint" id="rAll">View all</button></div>
- <p class="hint" style="margin:-6px 2px 10px" id="rSub"></p>
- <div class="scroller" id="rv"></div>
-</section>
-
-<!-- COACH -->
-<section class="view" id="v-coach">
- <div class="sh" style="margin-top:4px;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 style="flex:1">Coach</h2><button class="ghost" id="cClear">Clear</button></div>
- <p class="hint">Ask about your meals, targets, workouts or what to eat next. Your coach sees today's numbers.</p>
- <div class="chat" id="chat" style="margin-top:14px"></div>
- <div class="sugg" id="sugg"></div>
- <form class="cin" id="cForm"><input id="cIn" placeholder="Ask your coach…" autocomplete="off"><button>Send</button></form>
-</section>
-
-<!-- PLAN -->
-<section class="view" id="v-plan">
- <div class="sh" style="margin-top:4px;justify-content:flex-start;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Plan</h2></div>
- <div class="card"><b>Daily target</b><p class="hint" id="pT"></p>
-  <button class="go" id="pGen">Make today's meal plan</button><p class="hint" id="pS" style="margin-top:8px"></p></div>
- <div class="card res" id="pOut" style="margin-top:12px;display:none"></div>
- <div class="sh"><h2>All recipes</h2></div>
- <div class="card" id="rList"></div>
-</section>
-
-<!-- NUTRITION -->
-<section class="view" id="v-nut">
- <div class="nt"><button class="ib" id="nBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
-  <div class="seg3" id="nSeg"><button data-r="D" class="on">D</button><button data-r="W">W</button><button data-r="M">M</button></div>
-  <button class="ib" id="nShare" aria-label="Copy day summary"><svg viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg></button></div>
- <div id="nBody"></div>
+ <div style="height:8px"></div>
 </section>
 <!-- LIVE / PROGRESS -->
 <section class="view" id="v-live">
@@ -357,7 +370,7 @@ function render(){
  $('moW').innerHTML=wk.map((x,i)=>{const dt=new Date();dt.setDate(dt.getDate()-(6-i));const m=D(key(dt)).mood;return`<div>${x.l}<i style="${m?'background:'+MO[m]:''}"></i></div>`}).join('');
  // score
  const parts=[['Steps',Math.min(1,d.steps/sg)],['Water',Math.min(1,wa/wag)],['Sleep',Math.min(1,d.sleep/slg)],['Workout',Math.min(1,num(d.work)/wg)],['Protein',Math.min(1,sum(d.meals,'protein')/mt.protein)],['Weight',last&&last.k===TK?1:0],['Mood',d.mood?1:0]];
- const sc=Math.round(parts.reduce((a,x)=>a+x[1],0)/parts.length*100);const C2=2*Math.PI*62;
+ const sc=Math.round(parts.reduce((a,x)=>a+x[1],0)/parts.length*100);const C2=2*Math.PI*62;$('hwS').textContent=sc+'%';$('hwR').setAttribute('stroke-dasharray',`${C2*sc/100} ${C2}`);$('hw1').textContent=d.steps.toLocaleString();$('hw2').textContent=(wa/1000).toFixed(1)+' L';$('hw3').textContent=num(d.sleep).toFixed(1)+' h';$('hw4').textContent=last?last.kg.toFixed(1)+' kg':'—';
  $('scV').textContent=sc+'%';$('scR').setAttribute('stroke-dasharray',`${C2*sc/100} ${C2}`);$('scT').textContent=sc>=80?'Great day':sc>=50?'On track':'Needs a push';
  const nx=parts.slice().sort((a,b)=>a[1]-b[1])[0];$('scN').textContent='Next up: '+nx[0];$('scN').dataset.n=nx[0];
  // recipes
@@ -414,6 +427,7 @@ $('waUndo').onclick=()=>{const d=D();d.water.pop();saveD(d);render()};
 $('mOpen').onclick=()=>openNut();
 $('mealList').onclick=e=>{const i=e.target.dataset.del;if(i==null){openNut();return}const d=D();d.meals.splice(+i,1);saveD(d);render()};
 $('scN').onclick=()=>({Steps:()=>$('stEdit').click(),Water:()=>$('waAdd').click(),Sleep:()=>$('tSleep').click(),Workout:()=>$('tWork').click(),Protein:()=>$('btnScan').click(),Weight:()=>$('tWeight').click(),Mood:()=>$('tMood').click()}[$('scN').dataset.n]||(()=>{}))();
+$('hwOpen').onclick=()=>go('health');$('hwCard').onclick=()=>go('health');
 $('tPlan').onclick=()=>go('plan');$('rAll').onclick=()=>go('plan');
 
 /* ---- logging ---- */
