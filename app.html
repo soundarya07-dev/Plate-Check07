@@ -55,6 +55,15 @@ ul.tips{padding-left:20px;margin:6px 0}ul.tips li{margin:4px 0}
 @media(prefers-reduced-motion:no-preference){.dial circle.v{transition:stroke-dasharray .8s ease}}
 .nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px 20px;padding:14px max(5vw,16px);background:var(--band);color:#f4f7ef;border-bottom:1px solid rgba(255,255,255,.15)}.nav a{color:inherit;text-decoration:none;font-weight:600;margin-left:16px;font-size:15px}.nav .brand{font:800 22px Outfit,sans-serif;margin:0}.nav .cta{background:var(--chili);padding:8px 14px;border-radius:10px}
 footer.ft{padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align:center;border-top:1px solid var(--line)}
+.trk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:14px}
+.tile h3{font-size:17px;margin-bottom:6px}.big{font:800 30px Outfit,sans-serif;line-height:1.1}
+.meter{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:8px 0}.meter s{display:block;height:100%;background:var(--leaf);border-radius:6px;transition:width .4s}
+.btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.btns button{min-height:40px;padding:0 12px;font-size:14px;background:var(--line);color:var(--ink)}
+.inl{display:flex;gap:6px;margin-top:8px}.inl input{flex:1}.inl button{min-height:44px;background:var(--leaf);color:#fff;font-size:14px}
+.wfig{position:relative;height:150px;margin-top:10px}.wfig svg{position:absolute;inset:0;width:100%;height:100%}
+.glasses{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.glasses i{width:16px;height:22px;border:2px solid #3b8fd1;border-top:0;border-radius:0 0 5px 5px}.glasses i.f{background:#3b8fd1}
+:root[data-acc=blue]{--leaf:#2563b8;--band:#1d4f91}:root[data-acc=plum]{--leaf:#7b3d8c;--band:#5a2a68}:root[data-acc=slate]{--leaf:#334155;--band:#1f2937}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
@@ -95,6 +104,36 @@ footer.ft{padding:24px max(5vw,16px);color:var(--mute);font-size:14px;text-align
   <div class="log" id="log"><span class="hint">No meals logged yet today.</span></div>
  </div>
 </section>
+<section class="card" id="tracker" style="grid-column:1/-1">
+ <h2>Daily tracker <span class="tag" id="tdate"></span></h2>
+ <div class="trk">
+  <div class="tile"><h3>Steps</h3><div class="big" id="stV">0</div><span class="hint">of <span id="stG"></span> goal</span><div class="meter"><s id="stM"></s></div>
+   <div class="btns"><button data-st="1000">+1,000</button><button data-st="2000">+2,000</button><button data-st="5000">+5,000</button></div>
+   <div class="inl"><input id="stIn" type="number" inputmode="numeric" placeholder="Set today's total" aria-label="Today's steps"><button id="stSet">Save</button></div></div>
+  <div class="tile"><h3>Water</h3><div class="big" id="waV">0 ml</div><span class="hint">of <span id="waG"></span> ml goal</span><div class="meter"><s id="waM" style="background:#3b8fd1"></s></div>
+   <div class="glasses" id="gl"></div>
+   <div class="btns"><button id="waAdd">+1 glass</button><button id="waBot">+1 bottle</button><button id="waUndo">Undo</button></div></div>
+  <div class="tile"><h3>Weight</h3><div class="big" id="wV">—</div><span class="hint" id="wT"></span><div class="meter"><s id="wM" style="background:var(--tur)"></s></div>
+   <div class="inl"><input id="wIn" type="number" step="0.1" inputmode="decimal" placeholder="Today's weight" aria-label="Today's weight"><button id="wSet">Log</button></div></div>
+  <div class="tile"><h3>Calories today</h3><div class="big" id="kV">0</div><span class="hint" id="kG">kcal eaten</span><div class="meter"><s id="kM" style="background:var(--chili)"></s></div><span class="hint" id="kB"></span></div>
+ </div>
+ <h3 style="margin:18px 0 0;font-size:18px">Weight trend</h3><div class="wfig"><svg id="wsvg"></svg></div><p class="hint" id="wNote"></p>
+ <details style="margin-top:14px"><summary>Customise goals & look</summary>
+  <div class="row">
+   <div><label for="cSteps">Daily step goal</label><input id="cSteps" type="number" value="8000"></div>
+   <div><label for="cWater">Daily water goal (ml)</label><input id="cWater" type="number" value="2500"></div>
+   <div><label for="cGlass">Glass size (ml)</label><input id="cGlass" type="number" value="250"></div>
+   <div><label for="cBottle">Bottle size (ml)</label><input id="cBottle" type="number" value="1000"></div>
+   <div><label for="cTW">Target weight (kg)</label><input id="cTW" type="number" step="0.1" placeholder="65"></div>
+   <div><label for="cTD">Reach target by</label><input id="cTD" type="date"></div>
+   <div><label for="cKcal">Calorie goal (blank = auto)</label><input id="cKcal" type="number" placeholder="auto"></div>
+   <div><label for="cAcc">Colour theme</label><select id="cAcc"><option value="">Leaf green</option><option value="blue">Ocean blue</option><option value="plum">Plum</option><option value="slate">Slate</option></select></div>
+   <div><label for="cMode">Light / dark</label><select id="cMode"><option value="">Follow device</option><option value="light">Light</option><option value="dark">Dark</option></select></div>
+  </div>
+  <div class="btns"><button id="cReset">Reset tracker data</button></div>
+  <p class="hint">Saved in this browser only.</p>
+ </details>
+</section>
 <section id="out" class="card" aria-live="polite"><div class="empty"><h3 style="font-size:24px;margin-bottom:8px">Your results appear here</h3>Add a photo of your plate and tap Analyse. Works best with the whole plate in view, from above, in good light.</div></section>
 </main>
 <footer class="ft">© 2026 Plate Check · Estimates only, not medical advice.</footer>
@@ -114,7 +153,7 @@ function renderLog(){const L=store.get('pc_log',{});const t=L[today()]||[];
  if(!t.length){$('log').innerHTML='<span class="hint">No meals logged yet today.</span>';return}
  const tot=t.reduce((a,m)=>a+num(m.kcal),0);
  $('log').innerHTML=t.map(m=>`<span class="tag">${esc(m.meal)} · ${Math.round(num(m.kcal))} kcal</span>`).join('')+`<span><b>${Math.round(tot)} kcal</b> total</span><button class="ghost" id="clr">Clear today</button>`;
- $('clr').onclick=()=>{const L=store.get('pc_log',{});delete L[today()];store.set('pc_log',L);renderLog()}}
+ $('clr').onclick=()=>{const L=store.get('pc_log',{});delete L[today()];store.set('pc_log',L);renderLog();draw()}}
 renderLog();
 
 function setFile(f){if(!f||!f.type.startsWith('image/'))return;blob=f;const img=$('prev');img.src=URL.createObjectURL(f);img.hidden=false;$('drop').classList.add('has');$('go').disabled=!sample;$('status').textContent=sample?'':'Connecting…'}
@@ -134,6 +173,7 @@ function prompt(){const p={};pf.forEach(k=>p[k]=$(k).value);const L=store.get('p
  return `You are a careful nutritionist (Indian and global foods). Look at the meal photo.
 Meal: ${$('meal').value}. Portion eaten: ${$('eaten').value}. User note: ${$('note').value||'none'}.
 User profile: age ${p.age||'?'}, sex ${p.sex||'?'}, weight ${p.wt||'?'} kg, height ${p.ht||'?'} cm, activity ${p.lvl}, goal ${p.goal}, diet/conditions: ${p.diet||'none'}.
+Target weight: ${$('cTW').value||'?'} kg by ${$('cTD').value||'?'}. Steps so far today: ${day().steps}. Water so far: ${day().water.reduce((a,b)=>a+b,0)} ml.
 Earlier meals today: ${L.map(m=>m.meal+' '+Math.round(m.kcal)+' kcal ('+(m.items||[]).join(', ')+')').join('; ')||'none'}.
 Identify each food, estimate portion in g/ml and household units, and estimate nutrition. If profile is missing, assume an average adult. Compute daily targets from profile (Mifflin-St Jeor + activity, adjusted for goal).
 Return ONLY JSON, no prose, with this shape:
@@ -145,7 +185,7 @@ Return ONLY JSON, no prose, with this shape:
 "missing":["what this meal lacks, short"],
 "next_meal":["specific foods to add next meal, with amounts, fitting diet"],
 "activity":[{"name":"","minutes":0,"kcal":0,"when":"","why":""}], (3-4 options sized to burn roughly the surplus or support goal; respect conditions; use body weight for kcal)
-"steps":0, (step target for rest of day)
+"steps":0, (additional steps still needed today, considering steps already done)
 "ask":["extra info that would make the estimate more accurate"]}`}
 
 const ring=(v,t)=>{const p=Math.max(0,Math.min(1,t?v/t:0)),C=2*Math.PI*70;return `<svg viewBox="0 0 170 170"><circle cx="85" cy="85" r="70" fill="none" stroke="var(--line)" stroke-width="14"/><circle class="v" cx="85" cy="85" r="70" fill="none" stroke="var(--chili)" stroke-width="14" stroke-linecap="round" stroke-dasharray="${C*p} ${C}"/></svg>`};
@@ -173,9 +213,50 @@ $('go').onclick=async()=>{if(!blob||!sample)return;$('go').disabled=true;$('stat
   if(!res.ok)throw{message:'Analysis failed ('+res.status+'). Check the API URL and key.'};const r=await res.json();
   const m=r.text.match(/\{[\s\S]*\}/);if(!m)throw{message:'Could not read the answer. Try again.'};
   const d=JSON.parse(m[0]);show(d);$('status').textContent='Logged to today.';
-  const L=store.get('pc_log',{});(L[today()]=L[today()]||[]).push({meal:$('meal').value,kcal:num(d.totals?.kcal),items:(d.items||[]).map(i=>String(i.name))});store.set('pc_log',L);renderLog();
+  const L=store.get('pc_log',{});(L[today()]=L[today()]||[]).push({meal:$('meal').value,kcal:num(d.totals?.kcal),items:(d.items||[]).map(i=>String(i.name))});store.set('pc_log',L);renderLog();draw();
  }catch(e){$('status').innerHTML='<span class="err"></span>';$('status').firstChild.textContent=(e.message||'Something went wrong. Try again.')}
  finally{$('go').disabled=false}};
+
+/* ---- tracker ---- */
+const cf=['cSteps','cWater','cGlass','cBottle','cTW','cTD','cKcal','cAcc','cMode'];
+const C=store.get('pc_cfg',{});cf.forEach(k=>{if(C[k]!=null&&C[k]!=='')$(k).value=C[k];$(k).addEventListener('change',()=>{const o={};cf.forEach(x=>o[x]=$(x).value);store.set('pc_cfg',o);look();draw()})});
+function look(){const r=document.documentElement;$('cAcc').value?r.dataset.acc=$('cAcc').value:delete r.dataset.acc;$('cMode').value?r.dataset.theme=$('cMode').value:delete r.dataset.theme}
+const day=()=>{const T=store.get('pc_trk',{});return T[today()]||{steps:0,water:[]}};
+const saveDay=d=>{const T=store.get('pc_trk',{});T[today()]=d;store.set('pc_trk',T)};
+const pct=(v,g)=>g>0?Math.min(100,v/g*100):0;
+function autoKcal(){const w=num($('wt').value),h=num($('ht').value),a=num($('age').value);if(!w||!h||!a)return 2000;let b=10*w+6.25*h-5*a+($('sex').value==='Female'?-161:5);b*={sedentary:1.2,light:1.375,moderate:1.55,active:1.725}[$('lvl').value]||1.2;return Math.round(b+({lose:-450,gain:300}[$('goal').value]||0))}
+function draw(){const d=day(),sg=num($('cSteps').value)||8000,wg=num($('cWater').value)||2500,gs=num($('cGlass').value)||250;
+ $('tdate').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'});
+ $('stV').textContent=d.steps.toLocaleString();$('stG').textContent=sg.toLocaleString();$('stM').style.width=pct(d.steps,sg)+'%';
+ const wt=d.water.reduce((a,b)=>a+b,0);$('waV').textContent=wt+' ml';$('waG').textContent=wg;$('waM').style.width=pct(wt,wg)+'%';
+ const n=Math.ceil(wg/gs),f=Math.floor(wt/gs);$('gl').innerHTML=Array.from({length:Math.min(n,16)},(_,i)=>`<i class="${i<f?'f':''}"></i>`).join('');
+ const W=store.get('pc_w',[]),last=W[W.length-1],tw=num($('cTW').value);
+ $('wV').textContent=last?last.kg+' kg':'—';
+ if(last&&tw){const start=W[0].kg,left=+(last.kg-tw).toFixed(1);$('wT').textContent=left===0?'Target reached!':Math.abs(left)+' kg to '+(left>0?'lose':'gain')+' · target '+tw+' kg'+($('cTD').value?' by '+new Date($('cTD').value+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}):'');$('wM').style.width=(start===tw?100:pct(Math.abs(start-last.kg),Math.abs(start-tw)))+'%'}
+ else $('wT').textContent=tw?'Log a weight to start':'Set a target weight in Customise';
+ if(last&&$('wt').value!=String(last.kg)){$('wt').value=last.kg}
+ const L=(store.get('pc_log',{})[today()]||[]),k=Math.round(L.reduce((a,m)=>a+num(m.kcal),0)),kg=num($('cKcal').value)||autoKcal();
+ $('kV').textContent=k;$('kG').textContent='of '+kg+' kcal';$('kM').style.width=pct(k,kg)+'%';
+ const burn=Math.round(d.steps*0.04*((num($('wt').value)||70)/70));$('kB').textContent='~'+burn+' kcal burned from steps · '+(kg-k+burn>=0?(kg-k+burn)+' kcal left':Math.abs(kg-k+burn)+' kcal over');
+ wchart(W,tw)}
+function wchart(W,tw){const s=$('wsvg'),w=s.clientWidth,h=s.clientHeight;if(!w)return;const P=W.slice(-30);
+ if(P.length<2){s.innerHTML='';$('wNote').textContent=P.length?'Log one more day to see your trend.':'No weights logged yet.';return}
+ const v=P.map(p=>p.kg).concat(tw?[tw]:[]),lo=Math.min(...v)-1,hi=Math.max(...v)+1,X=i=>36+i*(w-48)/(P.length-1),Y=k=>8+(hi-k)/(hi-lo)*(h-28);
+ let g=`<text x="0" y="${Y(hi-1)+4}" font-size="11" fill="var(--mute)">${(hi-1).toFixed(0)}</text><text x="0" y="${Y(lo+1)+4}" font-size="11" fill="var(--mute)">${(lo+1).toFixed(0)}</text>`;
+ if(tw)g+=`<line x1="36" x2="${w-12}" y1="${Y(tw)}" y2="${Y(tw)}" stroke="var(--tur)" stroke-dasharray="5 4"/><text x="${w-12}" y="${Y(tw)-5}" text-anchor="end" font-size="11" fill="var(--mute)">target ${tw}</text>`;
+ g+=`<polyline fill="none" stroke="var(--leaf)" stroke-width="2.5" points="${P.map((p,i)=>X(i)+','+Y(p.kg)).join(' ')}"/>`+P.map((p,i)=>`<circle cx="${X(i)}" cy="${Y(p.kg)}" r="3.5" fill="var(--leaf)"/>`).join('');
+ g+=`<text x="36" y="${h-2}" font-size="11" fill="var(--mute)">${esc(P[0].d)}</text><text x="${w-12}" y="${h-2}" text-anchor="end" font-size="11" fill="var(--mute)">${esc(P[P.length-1].d)}</text>`;
+ s.innerHTML=g;const ch=+(P[P.length-1].kg-P[0].kg).toFixed(1);$('wNote').textContent=(ch>0?'+':'')+ch+' kg over the last '+P.length+' entries.'}
+const wro=new ResizeObserver(()=>wchart(store.get('pc_w',[]),num($('cTW').value)));wro.observe($('wsvg'));
+document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const d=day();d.steps+=+b.dataset.st;saveDay(d);draw()});
+$('stSet').onclick=()=>{const v=num($('stIn').value);if(v>=0){const d=day();d.steps=Math.round(v);saveDay(d);$('stIn').value='';draw()}};
+$('waAdd').onclick=()=>{const d=day();d.water.push(num($('cGlass').value)||250);saveDay(d);draw()};
+$('waBot').onclick=()=>{const d=day();d.water.push(num($('cBottle').value)||1000);saveDay(d);draw()};
+$('waUndo').onclick=()=>{const d=day();d.water.pop();saveDay(d);draw()};
+$('wSet').onclick=()=>{const v=num($('wIn').value);if(v<20||v>300)return;const W=store.get('pc_w',[]),t=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'}),k=today();const e=W.find(x=>x.k===k);e?e.kg=v:W.push({k,d:t,kg:v});store.set('pc_w',W);$('wt').value=v;$('wt').dispatchEvent(new Event('change'));$('wIn').value='';draw()};
+let armed=false;$('cReset').onclick=()=>{if(!armed){armed=true;$('cReset').textContent='Tap again to erase steps, water & weights';setTimeout(()=>{armed=false;$('cReset').textContent='Reset tracker data'},4000);return}store.set('pc_trk',{});store.set('pc_w',[]);armed=false;$('cReset').textContent='Reset tracker data';draw()};
+['wt','ht','age','sex','lvl','goal'].forEach(k=>$(k).addEventListener('change',draw));
+look();draw();
 }
 </script>
 </body></html>
