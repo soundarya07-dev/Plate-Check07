@@ -167,7 +167,7 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
  <div class="sh"><h2>Meals today</h2><button class="hint" id="mOpen">Daily meals ›</button></div>
  <div class="card clk" id="mealList"></div>
 
- <div class="sh"><h2>Steps</h2></div>
+ <div class="sh"><h2>Health &amp; wellness</h2></div>
  <div class="card steps">
   <div class="th"><span class="ic" style="background:#3b2610"><svg viewBox="0 0 24 24" stroke="var(--org)"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg></span>Steps today<span style="margin-left:auto;color:var(--org);font-size:14px" id="stMeta"></span></div>
   <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px;gap:10px">
@@ -176,8 +176,13 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
   <div class="bar" style="height:8px;margin-top:14px"><i id="stB" style="background:var(--org)"></i></div>
   <div class="two" style="grid-template-columns:repeat(3,1fr);margin-top:14px"><button class="ob" data-st="1000">+1k</button><button class="ob" data-st="2500">+2.5k</button><button class="ob" id="stEdit">Set</button></div>
  </div>
-
- <div class="sh"><h2>Health &amp; wellness</h2></div>
+ <div style="height:12px"></div>
+ <div class="card">
+  <div class="th"><span class="ic" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/></svg></span>Water<span style="margin-left:auto" class="big"><span id="waV">0.0</span><small id="waG"> / 2.5 L</small></span></div>
+  <div class="segs" id="segs"></div>
+  <div class="wbtn"><button class="pri" id="waAdd">+ 250 ml</button><button class="sec" id="waUndo">Undo</button></div>
+ </div>
+ <div style="height:12px"></div>
  <div class="grid">
   <button class="tile" id="tWeight"><div class="th"><span class="ic" style="background:var(--grn)"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9l3 3 3-3"/></svg></span>Weight</div>
    <div class="big" id="wV">— <small>kg</small></div><div class="sub" id="wT">Set a target</div><div class="bar"><i id="wB" style="background:var(--grn)"></i></div><div class="sub" id="wD" style="color:var(--grn)"></div></button>
@@ -187,25 +192,16 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
    <div class="big" id="cyV" style="font-size:24px">Log cycle</div><div class="sub" id="cyS">Tap to start tracking</div></button>
   <button class="tile" id="tMood"><div class="th"><span class="ic" style="background:var(--pink)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.4 2 4 2s3-.5 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span>Mood</div>
    <div class="big" id="moV" style="font-size:24px">Log mood</div><div class="sub">How do you feel today?</div><div class="mood" id="moW"></div></button>
+  <button class="tile" id="tWork"><div class="th"><span class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span>Workout</div>
+   <div class="big" id="woV">0 <small>kcal</small></div><div class="sub" id="woG">Goal 300 kcal</div><div class="bar"><i id="woB" style="background:var(--red)"></i></div><span class="chip" id="woC">0% completed</span></button>
+  <button class="tile" id="tPlan"><div class="th"><span class="ic" style="background:var(--sage)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>Meal plan</div>
+   <div class="big" style="font-size:22px">Today's plan</div><div class="sub">Meals sized to your target</div></button>
  </div>
 
  <div class="card score" style="margin-top:12px">
   <div class="ring" style="width:90px;height:90px"><svg viewBox="0 0 150 150"><circle cx="75" cy="75" r="62" fill="none" stroke="#2c2e2c" stroke-width="14"/><circle id="scR" cx="75" cy="75" r="62" fill="none" stroke="var(--sage)" stroke-width="14" stroke-linecap="round" stroke-dasharray="0 999"/></svg><div><b id="scV" style="font-size:20px">0%</b></div></div>
   <div><b style="font-size:18px">Health score</b><div class="sub" id="scT">Needs a push</div></div>
   <button class="pill" id="scN">Next</button>
- </div>
-
- <div class="sh"><h2>Daily activities</h2></div>
- <div class="card">
-  <div class="th"><span class="ic" style="background:var(--blue)"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 6 7 6 11a6 6 0 01-12 0c0-4 3-7 6-11z"/></svg></span>Water<span style="margin-left:auto" class="big"><span id="waV">0.0</span><small id="waG"> / 2.5 L</small></span></div>
-  <div class="segs" id="segs"></div>
-  <div class="wbtn"><button class="pri" id="waAdd">+ 250 ml</button><button class="sec" id="waUndo">Undo</button></div>
- </div>
- <div class="grid" style="margin-top:12px">
-  <button class="tile" id="tWork"><div class="th"><span class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span>Workout</div>
-   <div class="big" id="woV">0 <small>kcal</small></div><div class="sub" id="woG">Goal 300 kcal</div><div class="bar"><i id="woB" style="background:var(--red)"></i></div><span class="chip" id="woC">0% completed</span></button>
-  <button class="tile" id="tPlan"><div class="th"><span class="ic" style="background:var(--sage)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>Meal plan</div>
-   <div class="big" style="font-size:22px">Today's plan</div><div class="sub">Meals sized to your target</div></button>
  </div>
 
  <div class="sh"><h2>Recipe vault</h2><button class="hint" id="rAll">View all</button></div>
