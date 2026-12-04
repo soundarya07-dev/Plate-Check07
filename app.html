@@ -148,6 +148,11 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
 .hwc{display:grid;grid-template-columns:76px minmax(0,1fr) 16px;gap:14px;align-items:center;width:100%;text-align:left}
 .hwm{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.hwm span{display:block;font-size:12px;font-weight:600}.hwm b{font-size:17px;white-space:nowrap}
 .hwa{font-size:24px;color:var(--mute)}
+.mpc{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:18px;display:flex;flex-direction:column;gap:8px;min-height:190px;text-align:left}
+.mpc .lt{align-self:flex-start}.mpc h3{font-size:19px;font-weight:700}.mpc p{color:var(--mute);font-size:14px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.mpc .k{margin-top:auto;display:flex;justify-content:space-between;font-weight:700}
+.scroller{scrollbar-width:none}.scroller::-webkit-scrollbar{display:none}
+.recipe .tag{color:#fff}
 </style></head><body>
 <div class="app">
 
@@ -176,6 +181,9 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
   <div class="hwm"><div><span style="color:var(--org)">Steps</span><b id="hw1">0</b></div><div><span style="color:var(--blue)">Water</span><b id="hw2">0 L</b></div><div><span style="color:#5a8fd8">Sleep</span><b id="hw3">0 h</b></div><div><span style="color:var(--grn)">Weight</span><b id="hw4">—</b></div></div>
   <span class="hwa">›</span>
  </button>
+ <div class="sh"><h2>Meal plan</h2><button class="hint" id="mpAll">View all ›</button></div>
+ <p class="hint" style="margin:-6px 2px 10px" id="mpSub"></p>
+ <div class="scroller" id="mp"></div>
  <div class="sh"><h2>Recipe vault</h2><button class="hint" id="rAll">View all</button></div>
  <p class="hint" style="margin:-6px 2px 10px" id="rSub"></p>
  <div class="scroller" id="rv"></div>
@@ -234,10 +242,9 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
    <div class="big" id="cyV" style="font-size:24px">Log cycle</div><div class="sub" id="cyS">Tap to start tracking</div></button>
   <button class="tile" id="tMood"><div class="th"><span class="ic" style="background:var(--pink)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1 1.5 2.4 2 4 2s3-.5 4-2"/><path d="M9 9.5h.01M15 9.5h.01"/></svg></span>Mood</div>
    <div class="big" id="moV" style="font-size:24px">Log mood</div><div class="sub">How do you feel today?</div><div class="mood" id="moW"></div></button>
-  <button class="tile" id="tWork"><div class="th"><span class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span>Workout</div>
+  <button class="tile" id="tWork" style="grid-column:1/-1;min-height:0"><div class="th"><span class="ic" style="background:var(--red)"><svg viewBox="0 0 24 24"><path d="M6 8v8M18 8v8M3 10v4M21 10v4M6 12h12"/></svg></span>Workout</div>
    <div class="big" id="woV">0 <small>kcal</small></div><div class="sub" id="woG">Goal 300 kcal</div><div class="bar"><i id="woB" style="background:var(--red)"></i></div><span class="chip" id="woC">0% completed</span></button>
-  <button class="tile" id="tPlan"><div class="th"><span class="ic" style="background:var(--sage)"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></span>Meal plan</div>
-   <div class="big" style="font-size:22px">Today's plan</div><div class="sub">Meals sized to your target</div></button>
+  
  </div>
 
  <div class="card score" style="margin-top:12px">
@@ -428,7 +435,7 @@ $('mOpen').onclick=()=>openNut();
 $('mealList').onclick=e=>{const i=e.target.dataset.del;if(i==null){openNut();return}const d=D();d.meals.splice(+i,1);saveD(d);render()};
 $('scN').onclick=()=>({Steps:()=>$('stEdit').click(),Water:()=>$('waAdd').click(),Sleep:()=>$('tSleep').click(),Workout:()=>$('tWork').click(),Protein:()=>$('btnScan').click(),Weight:()=>$('tWeight').click(),Mood:()=>$('tMood').click()}[$('scN').dataset.n]||(()=>{}))();
 $('hwOpen').onclick=()=>go('health');$('hwCard').onclick=()=>go('health');
-$('tPlan').onclick=()=>go('plan');$('rAll').onclick=()=>go('plan');
+$('rAll').onclick=()=>go('plan');
 
 /* ---- logging ---- */
 const slotNow=()=>{const h=new Date().getHours();return h<11?'Breakfast':h<16?'Lunch':h<19?'Snack':'Dinner'};
@@ -494,7 +501,7 @@ $('cForm').onsubmit=async e=>{e.preventDefault();const q=$('cIn').value.trim();i
 /* ---- plan ---- */
 $('pGen').onclick=async()=>{const p=P(),k=target(p),mt=macroT(k,p);$('pGen').disabled=true;$('pS').textContent='Building your plan…';
  try{const j=parseJSON(await ask(`Make a one-day Indian meal plan for ${k} kcal with about ${mt.protein} g protein, ${mt.fiber} g fibre. Diet/conditions: ${p.diet||'none'}. Goal: ${p.goal}. Use common home foods with exact portions. Return ONLY JSON {"meals":[{"meal":"Breakfast","items":"","kcal":0,"protein_g":0}],"tips":[""]}`));
-  $('pOut').style.display='block';$('pOut').innerHTML='<b>Today\'s plan</b>'+(j.meals||[]).map(m=>`<div class="lr"><b class="ln">${esc(m.meal)}</b><span class="lk">${Math.round(num(m.kcal))} kcal</span><p class="ld">${esc(m.items)}</p><span class="tags"><span class="lt">${Math.round(num(m.protein_g))} g protein</span></span></div>`).join('')+((j.tips||[]).length?`<h3>Tips</h3><ul>${j.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'');$('pS').textContent=''}
+  S.set('plan_'+TK,j);planPage(j);planHome();$('pS').textContent=''}
  catch(e){$('pS').textContent=errMsg(e)}finally{$('pGen').disabled=false}};
 
 /* ---- nav ---- */
@@ -569,8 +576,18 @@ function showMeal(mn,dk){const t=new Date(TK+'T00:00'),o=Math.round((new Date(dk
 /* reminders while open */
 setInterval(()=>{const r=S.get('remind',{});if(!r.on)return;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const hit=[['b','Breakfast'],['l','Lunch'],['s','Snack'],['d','Dinner']].find(([k2])=>r[k2]===hm);if(hit&&r.last!==TK+hm){r.last=TK+hm;S.set('remind',r);toast('Time to log '+hit[1])}},30000);
 function applyBg(v){document.documentElement.dataset.bg=v||'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#f4f3ee':v==='navy'?'#070b16':v==='warm'?'#120d09':'#070807'}
+
+function planHome(){const k=target(),pl=S.get('plan_'+TK,null),M=(pl&&pl.meals)||[];
+ $('mpSub').textContent=M.length?'Today · '+Math.round(M.reduce((a,m)=>a+num(m.kcal),0))+' of '+k.toLocaleString()+' kcal':'Meals sized to your '+k.toLocaleString()+' kcal target';
+ $('mp').innerHTML=M.length?M.map(m=>`<button class="mpc" data-plan><span class="lt">${esc(m.meal)}</span><p>${esc(m.items)}</p><div class="k"><span>${Math.round(num(m.kcal))} kcal</span><span style="color:var(--red)">${Math.round(num(m.protein_g))} g protein</span></div></button>`).join('')
+ :`<div class="mpc" style="flex-basis:100%"><h3>No plan for today yet</h3><p>Get breakfast, lunch, snacks and dinner with exact portions for your target.</p><button class="go" id="mpGo" style="margin-top:auto">Make today's plan</button></div>`;
+ $('mp').querySelectorAll('[data-plan]').forEach(b=>b.onclick=()=>go('plan'));
+ if($('mpGo'))$('mpGo').onclick=()=>{go('plan');$('pGen').click()}}
+function planPage(j){$('pOut').style.display='block';$('pOut').innerHTML='<b>Today\'s plan</b>'+(j.meals||[]).map(m=>`<div class="lr"><b class="ln">${esc(m.meal)}</b><span class="lk">${Math.round(num(m.kcal))} kcal</span><p class="ld">${esc(m.items)}</p><span class="tags"><span class="lt">${Math.round(num(m.protein_g))} g protein</span></span></div>`).join('')+((j.tips||[]).length?`<h3>Tips</h3><ul>${j.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'')}
+$('mpAll').onclick=()=>go('plan');
+{const pl=S.get('plan_'+TK,null);if(pl)planPage(pl)}
 applyBg(P().bg);
-render();
+render();planHome();
 
 /* ---- accounts (on-device) ---- */
 async function hash(pw,salt){const t=new TextEncoder().encode(salt+':'+pw);if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',t);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=0;for(const c of t)h=(h*31+c)|0;return String(h)}
