@@ -233,7 +233,7 @@ function draw(){const d=day(),sg=num($('cSteps').value)||8000,wg=num($('cWater')
  const W=store.get('pc_w',[]),last=W[W.length-1],tw=num($('cTW').value);
  $('wV').textContent=last?last.kg+' kg':'—';
  if(last&&tw){const start=W[0].kg,left=+(last.kg-tw).toFixed(1);$('wT').textContent=left===0?'Target reached!':Math.abs(left)+' kg to '+(left>0?'lose':'gain')+' · target '+tw+' kg'+($('cTD').value?' by '+new Date($('cTD').value+'T00:00').toLocaleDateString(undefined,{day:'numeric',month:'short'}):'');$('wM').style.width=(start===tw?100:pct(Math.abs(start-last.kg),Math.abs(start-tw)))+'%'}
- else $('wT').textContent=tw?'Log a weight to start':'Set a target weight in Customise';
+ else{$('wM').style.width='0%';$('wT').textContent=tw?'Log a weight to start':'Set a target weight in Customise'}
  if(last&&$('wt').value!=String(last.kg)){$('wt').value=last.kg}
  const L=(store.get('pc_log',{})[today()]||[]),k=Math.round(L.reduce((a,m)=>a+num(m.kcal),0)),kg=num($('cKcal').value)||autoKcal();
  $('kV').textContent=k;$('kG').textContent='of '+kg+' kcal';$('kM').style.width=pct(k,kg)+'%';
