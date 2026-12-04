@@ -195,7 +195,7 @@ input,select,textarea{width:100%;font:16px Manrope,sans-serif;background:var(--c
 
 <!-- COACH -->
 <section class="view" id="v-coach">
- <div class="sh" style="margin-top:4px"><h2>Coach</h2><button class="ghost" id="cClear">Clear</button></div>
+ <div class="sh" style="margin-top:4px;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 style="flex:1">Coach</h2><button class="ghost" id="cClear">Clear</button></div>
  <p class="hint">Ask about your meals, targets, workouts or what to eat next. Your coach sees today's numbers.</p>
  <div class="chat" id="chat" style="margin-top:14px"></div>
  <div class="sugg" id="sugg"></div>
@@ -204,7 +204,7 @@ input,select,textarea{width:100%;font:16px Manrope,sans-serif;background:var(--c
 
 <!-- PLAN -->
 <section class="view" id="v-plan">
- <div class="sh" style="margin-top:4px"><h2>Plan</h2></div>
+ <div class="sh" style="margin-top:4px;justify-content:flex-start;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Plan</h2></div>
  <div class="card"><b>Daily target</b><p class="hint" id="pT"></p>
   <button class="go" id="pGen">Make today's meal plan</button><p class="hint" id="pS" style="margin-top:8px"></p></div>
  <div class="card res" id="pOut" style="margin-top:12px;display:none"></div>
@@ -221,7 +221,7 @@ input,select,textarea{width:100%;font:16px Manrope,sans-serif;background:var(--c
 </section>
 <!-- LIVE / PROGRESS -->
 <section class="view" id="v-live">
- <div class="sh" style="margin-top:4px"><h2>Progress</h2></div>
+ <div class="sh" style="margin-top:4px;justify-content:flex-start;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Progress</h2></div>
  <div class="card"><b>Last 7 days</b><div id="hist" style="margin-top:10px"></div></div>
 </section>
 </div>
@@ -446,8 +446,10 @@ $('pGen').onclick=async()=>{const p=P(),k=target(p),mt=macroT(k,p);$('pGen').dis
  catch(e){$('pS').textContent=errMsg(e)}finally{$('pGen').disabled=false}};
 
 /* ---- nav ---- */
-function go(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='coach')drawChat();window.scrollTo(0,0)}
+function go(v,fromPop){if(!fromPop&&v!=='home'){try{history.pushState({v},'')}catch(e){}}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='coach')drawChat();window.scrollTo(0,0)}
 document.querySelectorAll('nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
+document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>go('home'));
+window.addEventListener('popstate',()=>{if(!document.querySelector('#v-home.on')){close();go('home',true)}});
 
 
 /* ---- nutrition page ---- */
