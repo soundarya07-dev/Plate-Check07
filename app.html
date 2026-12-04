@@ -136,12 +136,18 @@ html[data-bg=light] .sheet .pn{box-shadow:0 -10px 40px rgba(0,0,0,.15)}html[data
 body{background:var(--glow),var(--bg);background-repeat:no-repeat;background-attachment:fixed;min-height:100vh}
 nav.tabs{background:var(--nav)!important}nav .plus{border-color:var(--bg)!important}
 .bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.bgs button{border-radius:14px;border:2px solid var(--line);min-height:64px;font-size:11px;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}.bgs button.on{border-color:var(--sage2)}
+.av{color:#fff!important}html[data-bg=light] .seg3 button.on{background:var(--sage);color:#fff}
+#auth{position:fixed;inset:0;z-index:50;background:var(--glow),var(--bg);background-repeat:no-repeat;overflow:auto}#auth[hidden]{display:none}
+.authin{max-width:420px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 56px) 22px 40px}
+.authin h1{text-align:center;font-size:30px;font-weight:800;margin-top:10px}.logo{width:76px;height:76px;margin:auto}.logo svg{width:100%;height:100%}
+.acct{text-align:center;padding:10px 0 6px}.acct .av{width:84px;height:84px;font-size:34px;margin:0 auto 10px;border-radius:24px}
+.alist{margin-top:16px;border-top:1px solid var(--line)}.alist button{display:flex;width:100%;justify-content:space-between;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-weight:600;font-size:16px}
 </style></head><body>
 <div class="app">
 
 <!-- HOME -->
 <section class="view on" id="v-home">
- <div class="top"><div class="av" id="av">P</div><div class="hi"><small id="greet">Good day,</small><b id="uname">Friend</b></div>
+ <div class="top"><button class="av" id="av" aria-label="Account">P</button><div class="hi"><small id="greet">Good day,</small><b id="uname">Friend</b></div>
   <button class="ib" id="btnProfile" aria-label="Profile and settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button></div>
 
  <div class="sh"><h2>Today's summary</h2><button class="pill" id="btnTarget">Target</button></div>
@@ -245,6 +251,21 @@ nav.tabs{background:var(--nav)!important}nav .plus{border-color:var(--bg)!import
  <button data-v="plan"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>Plan</button>
 </div></nav>
 
+<div id="auth" hidden>
+ <div class="authin">
+  <div class="logo"><svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="24" fill="var(--sage)"/><circle cx="32" cy="34" r="16" fill="var(--bg)"/><path d="M22 34a10 10 0 0120 0" stroke="var(--sage)" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M40 8c-6 2-9 7-8 14 6-1 10-6 8-14z" fill="var(--grn)"/></svg></div>
+  <h1>Plate Check</h1><p class="hint" style="text-align:center;margin:6px 0 22px">Snap your meals. Hit your goals.</p>
+  <div class="seg3" id="aTab" style="justify-content:stretch"><button class="on" data-t="in" style="flex:1">Log in</button><button data-t="up" style="flex:1">Sign up</button></div>
+  <form id="aForm" novalidate>
+   <div id="aNameW" hidden><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
+   <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="username" inputmode="email">
+   <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" minlength="6">
+   <p class="hint" id="aErr" style="color:var(--red);min-height:20px;margin-top:8px"></p>
+   <button class="go" id="aGo" style="margin-top:4px">Log in</button>
+  </form>
+  <p class="hint" style="text-align:center;margin-top:16px">Accounts are stored on this device only.</p>
+ </div>
+</div>
 <!-- SHEETS -->
 <div class="sheet" id="sh"><div class="pn" id="shp"></div></div>
 <div class="toast" id="toast"></div>
@@ -254,7 +275,9 @@ nav.tabs{background:var(--nav)!important}nav .plus{border-color:var(--bg)!import
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
-const S={get(k,d){try{const v=JSON.parse(localStorage.getItem('pc2_'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('pc2_'+k,JSON.stringify(v))}catch(e){}}};
+const G={get(k,d){try{const v=JSON.parse(localStorage.getItem('pc2g_'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('pc2g_'+k,JSON.stringify(v))}catch(e){}}};
+let UID=G.get('session',null);const NS=()=>'pc2_'+(UID?UID+'_':'');
+const S={get(k,d){try{const v=JSON.parse(localStorage.getItem(NS()+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(NS()+k,JSON.stringify(v))}catch(e){}}};
 const key=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const TK=key();
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
@@ -373,7 +396,7 @@ function profileSheet(){const p=P();
  $('f_bg').onclick=e=>{const v=e.target.dataset.bgv;if(!v)return;applyBg(v);$('f_bg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.bgv===v));const q=P();q.bg=v;S.set('prof',q)};
  $('f_save').onclick=()=>{const n={bg:P().bg};['name','age','sex','ht','wt','tw','goal','lvl','diet','stepG','waterG','glass','sleepG','workG','kcalG'].forEach(k=>n[k]=$('f_'+k).value.trim());
   if(n.wt){const W=S.get('weights',[]);const l=W[W.length-1];if(!l||l.kg!==num(n.wt)){logWeight(num(n.wt))}}S.set('prof',n);close();render();toast('Saved')};
- let armed=0;$('f_reset').onclick=()=>{if(!armed){armed=1;$('f_reset').textContent='Tap again to erase everything';return}try{Object.keys(localStorage).filter(k=>k.startsWith('pc2_')).forEach(k=>localStorage.removeItem(k))}catch(e){}close();render();toast('All data erased')};
+ let armed=0;$('f_reset').onclick=()=>{if(!armed){armed=1;$('f_reset').textContent='Tap again to erase everything';return}try{Object.keys(localStorage).filter(k=>k.startsWith(NS())).forEach(k=>localStorage.removeItem(k))}catch(e){}close();render();toast('All data erased')};
 }
 function logWeight(v){const W=S.get('weights',[]),e=W.find(x=>x.k===TK),d=new Date().toLocaleDateString(undefined,{day:'numeric',month:'short'});e?e.kg=v:W.push({k:TK,d,kg:v});S.set('weights',W);const p=P();p.wt=String(v);S.set('prof',p)}
 function numSheet(title,lab,val,step,cb){open(`<h2>${title}</h2><label for="n_v">${lab}</label><input id="n_v" type="number" inputmode="decimal" step="${step}" value="${val}"><button class="go" id="n_s">Save</button>`);$('n_v').focus();$('n_s').onclick=()=>{const v=num($('n_v').value);if(v<0)return;cb(v);close();render()}}
@@ -527,7 +550,31 @@ setInterval(()=>{const r=S.get('remind',{});if(!r.on)return;const n=new Date(),h
 function applyBg(v){document.documentElement.dataset.bg=v||'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#f4f3ee':v==='navy'?'#070b16':v==='warm'?'#120d09':'#070807'}
 applyBg(P().bg);
 render();
-if(!P().name)setTimeout(profileSheet,400);
+
+/* ---- accounts (on-device) ---- */
+async function hash(pw,salt){const t=new TextEncoder().encode(salt+':'+pw);if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',t);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=0;for(const c of t)h=(h*31+c)|0;return String(h)}
+let aMode='in';
+function aSet(m){aMode=m;$('aTab').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.t===m));$('aNameW').hidden=m!=='up';$('aGo').textContent=m==='up'?'Create account':'Log in';$('aPass').autocomplete=m==='up'?'new-password':'current-password';$('aErr').textContent=''}
+$('aTab').onclick=e=>{if(e.target.dataset.t)aSet(e.target.dataset.t)};
+$('aForm').onsubmit=async e=>{e.preventDefault();const em=$('aEmail').value.trim().toLowerCase(),pw=$('aPass').value,A=G.get('accounts',{});
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $('aErr').textContent='Enter a valid email.';
+ if(pw.length<6)return $('aErr').textContent='Password must be at least 6 characters.';
+ if(aMode==='up'){const nm=$('aName').value.trim();if(!nm)return $('aErr').textContent='Enter your name.';if(A[em])return $('aErr').textContent='An account with this email exists. Log in instead.';
+  const salt=Math.random().toString(36).slice(2),uid='u'+Date.now().toString(36);A[em]={uid,name:nm,salt,hash:await hash(pw,salt)};G.set('accounts',A);
+  const first=Object.keys(A).length===1;
+  if(first){try{Object.keys(localStorage).filter(k=>k.startsWith('pc2_')&&!/^pc2_u[a-z0-9]+_/.test(k)).forEach(k=>{localStorage.setItem('pc2_'+uid+'_'+k.slice(4),localStorage.getItem(k))})}catch(_){}}
+  G.set('session',uid);UID=uid;const p=P();p.name=nm;p.email=em;S.set('prof',p);location.reload()}
+ else{const a=A[em];if(!a||a.hash!==await hash(pw,a.salt))return $('aErr').textContent='Wrong email or password.';G.set('session',a.uid);location.reload()}};
+function account(){const p=P(),A=G.get('accounts',{}),em=Object.keys(A).find(k=>A[k].uid===UID)||'';
+ open(`<div class="acct"><div class="av">${esc((p.name||'P')[0].toUpperCase())}</div><h2 style="margin:0">${esc(p.name||'')}</h2><p class="hint">${esc(em)}</p></div>
+ <div class="alist"><button id="ac_p">Edit profile & goals <span>›</span></button><button id="ac_s">Switch account <span>›</span></button><button id="ac_o" style="color:var(--red)">Log out <span>›</span></button></div>
+ <button class="ghost" id="ac_d" style="width:100%;margin-top:20px;color:var(--red)">Delete account</button><p class="hint" style="margin-top:10px">Your data stays on this device when you log out.</p>`);
+ $('ac_p').onclick=profileSheet;
+ const out=()=>{G.set('session',null);location.reload()};$('ac_o').onclick=out;$('ac_s').onclick=out;
+ let arm=0;$('ac_d').onclick=()=>{if(!arm){arm=1;$('ac_d').textContent='Tap again to delete account and all its data';return}try{Object.keys(localStorage).filter(k=>k.startsWith(NS())).forEach(k=>localStorage.removeItem(k))}catch(_){}delete A[em];G.set('accounts',A);out()}}
+$('av').onclick=account;
+if(!UID){$('auth').hidden=false;aSet(Object.keys(G.get('accounts',{})).length?'in':'up')}
+else if(!P().ht)setTimeout(profileSheet,400);
 }
 </script>
 </body></html>
