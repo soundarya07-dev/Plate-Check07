@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-bg="glow"><head><meta charset="utf-8">
+<html lang="en" data-bg="light"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0b">
 <title>Plate Check</title>
@@ -155,8 +155,8 @@ nav.tabs{background:var(--nav)!important}nav .plus{border-color:var(--bg)!import
   <button class="ob" id="btnLog"><svg viewBox="0 0 24 24" stroke="var(--org)"><path d="M12 5v14M5 12h14"/></svg>Log meal</button></div>
  </div>
 
- <div class="sh"><h2>Meals today</h2></div>
- <div class="card" id="mealList"></div>
+ <div class="sh"><h2>Meals today</h2><button class="hint" id="mOpen">Daily meals ›</button></div>
+ <div class="card clk" id="mealList"></div>
 
  <div class="sh"><h2>Steps</h2></div>
  <div class="card steps">
@@ -367,7 +367,7 @@ function profileSheet(){const p=P();
  <div class="row"><div><label for="f_stepG">Steps</label><input id="f_stepG" type="number" value="${esc(p.stepG)}"></div><div><label for="f_waterG">Water (ml)</label><input id="f_waterG" type="number" value="${esc(p.waterG)}"></div>
  <div><label for="f_glass">Glass size (ml)</label><input id="f_glass" type="number" value="${esc(p.glass)}"></div><div><label for="f_sleepG">Sleep (hrs)</label><input id="f_sleepG" type="number" step="0.5" value="${esc(p.sleepG)}"></div>
  <div><label for="f_workG">Workout (kcal)</label><input id="f_workG" type="number" value="${esc(p.workG)}"></div><div><label for="f_kcalG">Calories (blank = auto)</label><input id="f_kcalG" type="number" value="${esc(p.kcalG)}" placeholder="${target({...p,kcalG:''})}"></div></div>
- <h2 style="margin-top:20px">Background</h2><div class="bgs" id="f_bg">${[['glow','Green glow','radial-gradient(circle at 50% 0,#3d4a26,#070807 70%)','#fff'],['midnight','Midnight','#0b0c0b','#fff'],['navy','Navy','radial-gradient(circle at 50% 0,#1b2f58,#070b16 70%)','#fff'],['warm','Warm','radial-gradient(circle at 50% 0,#5a3417,#120d09 70%)','#fff'],['light','Light','radial-gradient(circle at 50% 0,#dfe7c9,#f4f3ee 70%)','#1b1d19']].map(([v,l,bg,c])=>`<button type="button" data-bgv="${v}" class="${(p.bg||'glow')===v?'on':''}" style="background:${bg};color:${c}">${l}</button>`).join('')}</div>
+ <h2 style="margin-top:20px">Background</h2><div class="bgs" id="f_bg">${[['glow','Green glow','radial-gradient(circle at 50% 0,#3d4a26,#070807 70%)','#fff'],['midnight','Midnight','#0b0c0b','#fff'],['navy','Navy','radial-gradient(circle at 50% 0,#1b2f58,#070b16 70%)','#fff'],['warm','Warm','radial-gradient(circle at 50% 0,#5a3417,#120d09 70%)','#fff'],['light','Light','radial-gradient(circle at 50% 0,#dfe7c9,#f4f3ee 70%)','#1b1d19']].map(([v,l,bg,c])=>`<button type="button" data-bgv="${v}" class="${(p.bg||'light')===v?'on':''}" style="background:${bg};color:${c}">${l}</button>`).join('')}</div>
  <button class="go" id="f_save">Save</button>
  <button class="ghost" id="f_reset" style="width:100%;margin-top:10px;color:var(--red)">Erase all data</button>`);
  $('f_bg').onclick=e=>{const v=e.target.dataset.bgv;if(!v)return;applyBg(v);$('f_bg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.bgv===v));const q=P();q.bg=v;S.set('prof',q)};
@@ -389,7 +389,8 @@ document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const d=D();d.s
 $('stEdit').onclick=()=>numSheet('Steps','Total steps today (from your phone)',D().steps||'',1,v=>{const d=D();d.steps=Math.round(v);saveD(d)});
 $('waAdd').onclick=()=>{const d=D();d.water.push(num(P().glass)||250);saveD(d);render()};
 $('waUndo').onclick=()=>{const d=D();d.water.pop();saveD(d);render()};
-$('mealList').onclick=e=>{const i=e.target.dataset.del;if(i==null)return;const d=D();d.meals.splice(+i,1);saveD(d);render()};
+$('mOpen').onclick=()=>openNut();
+$('mealList').onclick=e=>{const i=e.target.dataset.del;if(i==null){openNut();return}const d=D();d.meals.splice(+i,1);saveD(d);render()};
 $('scN').onclick=()=>({Steps:()=>$('stEdit').click(),Water:()=>$('waAdd').click(),Sleep:()=>$('tSleep').click(),Workout:()=>$('tWork').click(),Protein:()=>$('btnScan').click(),Weight:()=>$('tWeight').click(),Mood:()=>$('tMood').click()}[$('scN').dataset.n]||(()=>{}))();
 $('tPlan').onclick=()=>go('plan');$('rAll').onclick=()=>go('plan');
 
@@ -523,7 +524,7 @@ $('nShare').onclick=()=>{const d=D(dayKey(nOff));copy(`My meals — ${Math.round
 const openNut=()=>{nOff=0;go('nut');nRender()};$('btnNut').onclick=openNut;$('ringNut').onclick=openNut;
 /* reminders while open */
 setInterval(()=>{const r=S.get('remind',{});if(!r.on)return;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const hit=[['b','Breakfast'],['l','Lunch'],['s','Snack'],['d','Dinner']].find(([k2])=>r[k2]===hm);if(hit&&r.last!==TK+hm){r.last=TK+hm;S.set('remind',r);toast('Time to log '+hit[1])}},30000);
-function applyBg(v){document.documentElement.dataset.bg=v||'glow';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#f4f3ee':v==='navy'?'#070b16':v==='warm'?'#120d09':'#070807'}
+function applyBg(v){document.documentElement.dataset.bg=v||'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#f4f3ee':v==='navy'?'#070b16':v==='warm'?'#120d09':'#070807'}
 applyBg(P().bg);
 render();
 if(!P().name)setTimeout(profileSheet,400);
