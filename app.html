@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-bg="glow"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0c0b">
 <title>Plate Check</title>
@@ -125,6 +125,17 @@ input,select,textarea{width:100%;font:16px Manrope,sans-serif;background:var(--c
 .ld{grid-column:1/-1;color:var(--mute);font-size:14px;line-height:1.5}
 .lt{display:inline-block;justify-self:start;background:var(--card2);color:var(--sage2);border-radius:10px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:6px}
 .tags{grid-column:1/-1}
+html{--nav:#121312;--glow:transparent}
+html[data-bg=glow]{--bg:#070807;--glow:radial-gradient(120% 55% at 50% -8%,#3d4a26 0%,#1a2112 38%,transparent 70%)}
+html[data-bg=midnight]{--bg:#0b0c0b}
+html[data-bg=navy]{--bg:#070b16;--card:#111a2b;--card2:#18233a;--line:#24324d;--nav:#0b1222;--glow:radial-gradient(120% 50% at 50% -8%,#1b2f58 0%,transparent 65%)}
+html[data-bg=warm]{--bg:#120d09;--card:#1f1813;--card2:#2a211a;--line:#3a2e25;--nav:#17110c;--glow:radial-gradient(120% 50% at 50% -8%,#5a3417 0%,transparent 65%)}
+html[data-bg=light]{color-scheme:light;--bg:#f4f3ee;--card:#ffffff;--card2:#f0efe8;--line:#e2e1d8;--ink:#1b1d19;--mute:#6b6f66;--sage2:#5d6b3c;--nav:#ffffff;--glow:radial-gradient(120% 50% at 50% -8%,#dfe7c9 0%,transparent 65%)}
+html[data-bg=light] .ib svg{stroke:var(--ink)}html[data-bg=light] .steps{background:linear-gradient(160deg,#ffe9d2,#fff 55%)}html[data-bg=light] .pill{background:#e7ecd9}html[data-bg=light] .chip{background:#e3efff;color:#1d63b8}
+html[data-bg=light] .sheet .pn{box-shadow:0 -10px 40px rgba(0,0,0,.15)}html[data-bg=light] .recipe h3,html[data-bg=light] .recipe p{color:#fff}
+body{background:var(--glow),var(--bg);background-repeat:no-repeat;background-attachment:fixed;min-height:100vh}
+nav.tabs{background:var(--nav)!important}nav .plus{border-color:var(--bg)!important}
+.bgs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.bgs button{border-radius:14px;border:2px solid var(--line);min-height:64px;font-size:11px;font-weight:600;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}.bgs button.on{border-color:var(--sage2)}
 </style></head><body>
 <div class="app">
 
@@ -356,9 +367,11 @@ function profileSheet(){const p=P();
  <div class="row"><div><label for="f_stepG">Steps</label><input id="f_stepG" type="number" value="${esc(p.stepG)}"></div><div><label for="f_waterG">Water (ml)</label><input id="f_waterG" type="number" value="${esc(p.waterG)}"></div>
  <div><label for="f_glass">Glass size (ml)</label><input id="f_glass" type="number" value="${esc(p.glass)}"></div><div><label for="f_sleepG">Sleep (hrs)</label><input id="f_sleepG" type="number" step="0.5" value="${esc(p.sleepG)}"></div>
  <div><label for="f_workG">Workout (kcal)</label><input id="f_workG" type="number" value="${esc(p.workG)}"></div><div><label for="f_kcalG">Calories (blank = auto)</label><input id="f_kcalG" type="number" value="${esc(p.kcalG)}" placeholder="${target({...p,kcalG:''})}"></div></div>
+ <h2 style="margin-top:20px">Background</h2><div class="bgs" id="f_bg">${[['glow','Green glow','radial-gradient(circle at 50% 0,#3d4a26,#070807 70%)','#fff'],['midnight','Midnight','#0b0c0b','#fff'],['navy','Navy','radial-gradient(circle at 50% 0,#1b2f58,#070b16 70%)','#fff'],['warm','Warm','radial-gradient(circle at 50% 0,#5a3417,#120d09 70%)','#fff'],['light','Light','radial-gradient(circle at 50% 0,#dfe7c9,#f4f3ee 70%)','#1b1d19']].map(([v,l,bg,c])=>`<button type="button" data-bgv="${v}" class="${(p.bg||'glow')===v?'on':''}" style="background:${bg};color:${c}">${l}</button>`).join('')}</div>
  <button class="go" id="f_save">Save</button>
  <button class="ghost" id="f_reset" style="width:100%;margin-top:10px;color:var(--red)">Erase all data</button>`);
- $('f_save').onclick=()=>{const n={};['name','age','sex','ht','wt','tw','goal','lvl','diet','stepG','waterG','glass','sleepG','workG','kcalG'].forEach(k=>n[k]=$('f_'+k).value.trim());
+ $('f_bg').onclick=e=>{const v=e.target.dataset.bgv;if(!v)return;applyBg(v);$('f_bg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.bgv===v));const q=P();q.bg=v;S.set('prof',q)};
+ $('f_save').onclick=()=>{const n={bg:P().bg};['name','age','sex','ht','wt','tw','goal','lvl','diet','stepG','waterG','glass','sleepG','workG','kcalG'].forEach(k=>n[k]=$('f_'+k).value.trim());
   if(n.wt){const W=S.get('weights',[]);const l=W[W.length-1];if(!l||l.kg!==num(n.wt)){logWeight(num(n.wt))}}S.set('prof',n);close();render();toast('Saved')};
  let armed=0;$('f_reset').onclick=()=>{if(!armed){armed=1;$('f_reset').textContent='Tap again to erase everything';return}try{Object.keys(localStorage).filter(k=>k.startsWith('pc2_')).forEach(k=>localStorage.removeItem(k))}catch(e){}close();render();toast('All data erased')};
 }
@@ -510,6 +523,8 @@ $('nShare').onclick=()=>{const d=D(dayKey(nOff));copy(`My meals — ${Math.round
 const openNut=()=>{nOff=0;go('nut');nRender()};$('btnNut').onclick=openNut;$('ringNut').onclick=openNut;
 /* reminders while open */
 setInterval(()=>{const r=S.get('remind',{});if(!r.on)return;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const hit=[['b','Breakfast'],['l','Lunch'],['s','Snack'],['d','Dinner']].find(([k2])=>r[k2]===hm);if(hit&&r.last!==TK+hm){r.last=TK+hm;S.set('remind',r);toast('Time to log '+hit[1])}},30000);
+function applyBg(v){document.documentElement.dataset.bg=v||'glow';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#f4f3ee':v==='navy'?'#070b16':v==='warm'?'#120d09':'#070807'}
+applyBg(P().bg);
 render();
 if(!P().name)setTimeout(profileSheet,400);
 }
