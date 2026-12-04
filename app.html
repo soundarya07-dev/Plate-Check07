@@ -161,6 +161,7 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
 .rrow.hl{animation:hl 1.8s}@keyframes hl{0%{background:color-mix(in srgb,var(--sage) 25%,transparent)}100%{background:transparent}}
 #rList .rrow{scroll-margin-top:20px}.rrow .ln{flex:1;min-width:0}.rrow .lk{flex:none}.rrow>div{overflow:hidden}
 #rv>*{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
+.rvw{position:relative}.rva{position:absolute;top:50%;transform:translateY(-50%);z-index:3;background:rgba(255,255,255,.85)!important;box-shadow:0 2px 10px rgba(0,0,0,.25)}.rva svg{stroke:#1b1d19!important}.rva.l{left:8px}.rva.r{right:8px}.rva:disabled{opacity:0;pointer-events:none}
 </style></head><body>
 <div class="app">
 
@@ -192,9 +193,9 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
  <div class="sh"><h2>Meal plan</h2><button class="hint" id="mpAll">View all ›</button></div>
  <p class="hint" style="margin:-6px 2px 10px" id="mpSub"></p>
  <div class="scroller" id="mp"></div>
- <div class="sh"><h2>Recipe vault</h2><div class="rnav"><button class="ib sm" id="rPrev" aria-label="Previous recipe"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="ib sm" id="rNext" aria-label="Next recipe"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button><button class="hint" id="rAll">View all ›</button></div></div>
+ <div class="sh"><h2>Recipe vault</h2><div class="rnav"><button class="hint" id="rAll">View all ›</button></div></div>
  <p class="hint" style="margin:-6px 2px 10px" id="rSub"></p>
- <div class="scroller" id="rv"></div>
+ <div class="rvw"><button class="ib sm rva l" id="rPrev" aria-label="Previous recipe"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><div class="scroller" id="rv"></div><button class="ib sm rva r" id="rNext" aria-label="Next recipe"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
  <div class="dots" id="rDots"></div>
 </section>
 
