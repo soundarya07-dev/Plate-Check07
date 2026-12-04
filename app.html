@@ -120,6 +120,11 @@ input,select,textarea{width:100%;font:16px Manrope,sans-serif;background:var(--c
 .fm{margin-top:6px;background:var(--card2);border-radius:12px;padding:8px 4px}.fm i{font-style:normal;text-align:center;font-size:11px;line-height:1.3}.fm i b{display:block;font-size:14px;color:var(--ink)}.fm i::before{content:none}.fm .p b{color:var(--red)}.fm .c b{color:var(--blue)}.fm .f b{color:var(--org)}.fm .x b{color:var(--grn)}
 .fm .p::before{color:var(--red)}.fm .c::before{color:var(--blue)}.fm .f::before{color:var(--org)}.fm .x::before{color:var(--grn)}
 
+.lr{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:4px;padding:14px 0;border-bottom:1px solid var(--line)}.lr:last-child{border-bottom:0}
+.ln{font-size:16px;font-weight:700;line-height:1.3}.lk{font-weight:700;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+.ld{grid-column:1/-1;color:var(--mute);font-size:14px;line-height:1.5}
+.lt{display:inline-block;justify-self:start;background:var(--card2);color:var(--sage2);border-radius:10px;padding:3px 10px;font-size:12px;font-weight:600;margin-right:6px}
+.tags{grid-column:1/-1}
 </style></head><body>
 <div class="app">
 
@@ -326,7 +331,7 @@ function render(){
  $('rSub').textContent='Picks for your '+k.toLocaleString()+' kcal plan';
  const hr=new Date().getHours(),slot=hr<11?'Breakfast':hr<16?'Lunch':hr<19?'Snack':'Dinner';
  $('rv').innerHTML=R.filter(r=>r.t===slot).concat(R.filter(r=>r.t!==slot)).slice(0,4).map(rCard).join('');
- $('rList').innerHTML=R.map(r=>`<div class="meal"><div><b>${esc(r.n)}</b><div class="hint">${r.t} · ${esc(r.d)}</div></div><b style="white-space:nowrap">${r.k} kcal</b></div>`).join('');
+ $('rList').innerHTML=R.map(r=>`<div class="lr"><b class="ln">${esc(r.n)}</b><span class="lk">${r.k} kcal</span><p class="ld">${esc(r.d)}</p><span class="tags"><span class="lt">${r.t}</span><span class="lt">${r.p} g protein</span></span></div>`).join('');
  $('pT').textContent=k+' kcal · protein '+mt.protein+' g · carbs '+mt.carbs+' g · fat '+mt.fat+' g · fibre '+mt.fiber+' g';
  // history
  const rows=[];for(let i=0;i<7;i++){const dt=new Date();dt.setDate(dt.getDate()-i);const x=D(key(dt));rows.push(`<div class="meal"><b>${dt.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}</b><span class="hint" style="text-align:right">${Math.round(sum(x.meals,'kcal'))} kcal · ${x.steps.toLocaleString()} steps<br>${(x.water.reduce((a,b)=>a+b,0)/1000).toFixed(1)} L · ${num(x.sleep)} h sleep</span></div>`)}
@@ -437,7 +442,7 @@ $('cForm').onsubmit=async e=>{e.preventDefault();const q=$('cIn').value.trim();i
 /* ---- plan ---- */
 $('pGen').onclick=async()=>{const p=P(),k=target(p),mt=macroT(k,p);$('pGen').disabled=true;$('pS').textContent='Building your plan…';
  try{const j=parseJSON(await ask(`Make a one-day Indian meal plan for ${k} kcal with about ${mt.protein} g protein, ${mt.fiber} g fibre. Diet/conditions: ${p.diet||'none'}. Goal: ${p.goal}. Use common home foods with exact portions. Return ONLY JSON {"meals":[{"meal":"Breakfast","items":"","kcal":0,"protein_g":0}],"tips":[""]}`));
-  $('pOut').style.display='block';$('pOut').innerHTML='<b>Today\'s plan</b>'+(j.meals||[]).map(m=>`<div class="it"><span><b>${esc(m.meal)}</b><br><span class="hint">${esc(m.items)}</span></span><b>${Math.round(num(m.kcal))} kcal<br><span class="hint">${Math.round(num(m.protein_g))} g protein</span></b></div>`).join('')+((j.tips||[]).length?`<h3>Tips</h3><ul>${j.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'');$('pS').textContent=''}
+  $('pOut').style.display='block';$('pOut').innerHTML='<b>Today\'s plan</b>'+(j.meals||[]).map(m=>`<div class="lr"><b class="ln">${esc(m.meal)}</b><span class="lk">${Math.round(num(m.kcal))} kcal</span><p class="ld">${esc(m.items)}</p><span class="tags"><span class="lt">${Math.round(num(m.protein_g))} g protein</span></span></div>`).join('')+((j.tips||[]).length?`<h3>Tips</h3><ul>${j.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:'');$('pS').textContent=''}
  catch(e){$('pS').textContent=errMsg(e)}finally{$('pGen').disabled=false}};
 
 /* ---- nav ---- */
