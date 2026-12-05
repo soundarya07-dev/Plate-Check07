@@ -162,6 +162,15 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
 #rList .rrow{scroll-margin-top:20px}.rrow .ln{flex:1;min-width:0}.rrow .lk{flex:none}.rrow>div{overflow:hidden}
 #rv>*{flex:0 0 100%;scroll-snap-align:center;scroll-snap-stop:always}
 .rvw{position:relative}.rva{position:absolute;top:50%;transform:translateY(-50%);z-index:3;background:rgba(255,255,255,.85)!important;box-shadow:0 2px 10px rgba(0,0,0,.25)}.rva svg{stroke:#1b1d19!important}.rva.l{left:8px}.rva.r{right:8px}.rva:disabled{opacity:0;pointer-events:none}
+.cdcode{display:flex;gap:14px;align-items:center;justify-content:space-between}.cdcode b{display:block;font-size:26px;letter-spacing:.04em;margin:2px 0}
+.cl{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin-bottom:10px}
+.cl .av{width:48px;height:48px;font-size:18px;border-radius:14px}.cl b{display:block;font-size:16px}.cl .st{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;color:var(--mute)}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+.note{background:var(--card2);border-radius:14px;padding:10px 12px;margin-top:8px;white-space:pre-wrap}.note small{display:block;color:var(--mute);font-size:11px;margin-top:4px}
+.kpi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}.kpi div{background:var(--card2);border-radius:14px;padding:10px 6px;text-align:center}.kpi b{display:block;font-size:17px}.kpi span{font-size:11px;color:var(--mute)}
+.wkt{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}.wkt th,.wkt td{padding:7px 4px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.wkt th:first-child,.wkt td:first-child{text-align:left}
+body.coach nav.tabs{display:none}body.coach .app{padding-bottom:40px}
+.toast{color:#fff}
 </style></head><body>
 <div class="app">
 
@@ -202,7 +211,8 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
 <!-- COACH -->
 <section class="view" id="v-coach">
  <div class="sh" style="margin-top:4px;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 style="flex:1">Coach</h2><button class="ghost" id="cClear">Clear</button></div>
- <p class="hint">Ask about your meals, targets, workouts or what to eat next. Your coach sees today's numbers.</p>
+ <div id="myCoach"></div>
+ <h3 style="font-size:17px;margin:18px 2px 4px">AI assistant</h3><p class="hint">Ask about your meals, targets, workouts or what to eat next. It sees today's numbers.</p>
  <div class="chat" id="chat" style="margin-top:14px"></div>
  <div class="sugg" id="sugg"></div>
  <form class="cin" id="cForm"><input id="cIn" placeholder="Ask your coach…" autocomplete="off"><button>Send</button></form>
@@ -265,6 +275,17 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
 
  <div style="height:8px"></div>
 </section>
+<!-- COACH DASHBOARD -->
+<section class="view" id="v-cd">
+ <div class="top"><button class="av" id="cdAv" aria-label="Account">C</button><div class="hi"><small>Coach</small><b id="cdName">Coach</b></div></div>
+ <div class="card cdcode"><div><span class="hint">Your coach code</span><b id="cdCode">—</b><span class="hint">Clients enter this in their Coach tab to join you.</span></div><button class="ghost" id="cdCopy">Copy</button></div>
+ <div class="sh"><h2>My clients</h2><span class="hint" id="cdCount"></span></div>
+ <div id="cdList"><p class="hint">Loading…</p></div>
+</section>
+<section class="view" id="v-cc">
+ <div class="sh" style="margin-top:4px;justify-content:flex-start;gap:12px"><button class="ib" id="ccBack" aria-label="Back to clients"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="ccName" style="flex:1">Client</h2></div>
+ <div id="ccBody"></div>
+</section>
 <!-- LIVE / PROGRESS -->
 <section class="view" id="v-live">
  <div class="sh" style="margin-top:4px;justify-content:flex-start;gap:12px"><button class="ib bk" data-home aria-label="Back to home"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Progress</h2></div>
@@ -286,19 +307,20 @@ html[data-bg=light] .tot span[style*='#3a1717']{background:#fde4e4!important}htm
   <h1>Plate Check</h1><p class="hint" style="text-align:center;margin:6px 0 22px">Snap your meals. Hit your goals.</p>
   <div class="seg3" id="aTab" style="justify-content:stretch"><button class="on" data-t="in" style="flex:1">Log in</button><button data-t="up" style="flex:1">Sign up</button></div>
   <form id="aForm" novalidate>
-   <div id="aNameW" hidden><label for="aName">Your name</label><input id="aName" autocomplete="name"></div>
+   <div id="aNameW" hidden><label for="aName">Your name</label><input id="aName" autocomplete="name"><label>I am a</label><div class="seg3" id="aRole" style="justify-content:stretch"><button type="button" class="on" data-r="client" style="flex:1">Client</button><button type="button" data-r="coach" style="flex:1">Coach</button></div></div>
    <label for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="username" inputmode="email">
    <label for="aPass">Password</label><input id="aPass" type="password" autocomplete="current-password" minlength="6">
    <p class="hint" id="aErr" style="color:var(--red);min-height:20px;margin-top:8px"></p>
    <button class="go" id="aGo" style="margin-top:4px">Log in</button>
   </form>
-  <p class="hint" style="text-align:center;margin-top:16px">Accounts are stored on this device only.</p>
+  <p class="hint" style="text-align:center;margin-top:16px" id="aFoot">Accounts are stored on this device only.</p>
  </div>
 </div>
 <!-- SHEETS -->
 <div class="sheet" id="sh"><div class="pn" id="shp"></div></div>
 <div class="toast" id="toast"></div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -306,7 +328,23 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const num=v=>{const n=Number(v);return isFinite(n)?n:0};
 const G={get(k,d){try{const v=JSON.parse(localStorage.getItem('pc2g_'+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem('pc2g_'+k,JSON.stringify(v))}catch(e){}}};
 let UID=G.get('session',null);const NS=()=>'pc2_'+(UID?UID+'_':'');
-const S={get(k,d){try{const v=JSON.parse(localStorage.getItem(NS()+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(NS()+k,JSON.stringify(v))}catch(e){}}};
+/* ---- online (Supabase) ---- */
+const SB_URL='';   // e.g. https://abcd1234.supabase.co
+const SB_KEY='';   // the project's anon public key
+let sb=null,SBU=null,ME=null;
+try{if(SB_URL&&SB_KEY&&window.supabase&&location.protocol.startsWith('http'))sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){sb=null}
+const pend={};let pendT=0;
+function queue(k,v){if(!sb||!SBU)return;pend[k]=v;clearTimeout(pendT);pendT=setTimeout(flush,700)}
+async function flush(){const it=Object.entries(pend);it.forEach(([k])=>delete pend[k]);if(!it.length)return;
+ const days=it.filter(([k])=>/^d_\d{4}-\d\d-\d\d$/.test(k)).map(([k,v])=>({user_id:SBU.id,day:k.slice(2),data:v,updated_at:new Date().toISOString()}));
+ const kv=it.filter(([k])=>!k.startsWith('d_')&&k!=='chat').map(([k,v])=>({user_id:SBU.id,key:k,value:v,updated_at:new Date().toISOString()}));
+ try{if(days.length){const r=await sb.from('daily').upsert(days);if(r.error)throw r.error}if(kv.length){const r=await sb.from('kv').upsert(kv);if(r.error)throw r.error}}catch(e){it.forEach(([k,v])=>{if(!(k in pend))pend[k]=v});clearTimeout(pendT);pendT=setTimeout(flush,8000)}}
+addEventListener('pagehide',()=>flush());
+async function pull(){const ns='pc2_'+SBU.id+'_';
+ const a=await sb.from('daily').select('day,data');const b=await sb.from('kv').select('key,value');
+ if(a.error||b.error)return false;
+ try{(a.data||[]).forEach(r=>localStorage.setItem(ns+'d_'+r.day,JSON.stringify(r.data)));(b.data||[]).forEach(r=>localStorage.setItem(ns+r.key,JSON.stringify(r.value)))}catch(e){}return true}
+const S={get(k,d){try{const v=JSON.parse(localStorage.getItem(NS()+k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(NS()+k,JSON.stringify(v))}catch(e){}queue(k,v)}};
 const key=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const TK=key();
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),1800)};
@@ -534,7 +572,7 @@ $('pGen').onclick=async()=>{const p=P(),k=target(p),mt=macroT(k,p);$('pGen').dis
  catch(e){$('pS').textContent=errMsg(e)}finally{$('pGen').disabled=false}};
 
 /* ---- nav ---- */
-function go(v,fromPop){if(!fromPop&&v!=='home'){try{history.pushState({v},'')}catch(e){}}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='coach')drawChat();window.scrollTo(0,0)}
+function go(v,fromPop){if(!fromPop&&v!=='home'){try{history.pushState({v},'')}catch(e){}}document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('nav [data-v]').forEach(b=>b.classList.toggle('on',b.dataset.v===v));if(v==='coach'){drawChat();myCoach()}window.scrollTo(0,0)}
 document.querySelectorAll('nav [data-v]').forEach(b=>b.onclick=()=>go(b.dataset.v));
 document.querySelectorAll('[data-home]').forEach(b=>b.onclick=()=>go('home'));
 window.addEventListener('popstate',()=>{if(!document.querySelector('#v-home.on')){close();go('home',true)}});
@@ -604,7 +642,7 @@ const openNut=()=>{nOff=0;go('nut');nRender()};
 function showMeal(mn,dk){const t=new Date(TK+'T00:00'),o=Math.round((new Date(dk+'T00:00')-t)/864e5);nOff=o;nR='D';$('nSeg').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r==='D'));go('nut');nRender();setTimeout(()=>{const e=$('mc-'+mn);if(e){e.scrollIntoView({behavior:'smooth',block:'start'});e.animate([{boxShadow:'0 0 0 3px var(--sage2)'},{boxShadow:'0 0 0 0 transparent'}],{duration:1600})}},80)}$('btnNut').onclick=openNut;$('ringNut').onclick=openNut;
 /* reminders while open */
 setInterval(()=>{const r=S.get('remind',{});if(!r.on)return;const n=new Date(),hm=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');const hit=[['b','Breakfast'],['l','Lunch'],['s','Snack'],['d','Dinner']].find(([k2])=>r[k2]===hm);if(hit&&r.last!==TK+hm){r.last=TK+hm;S.set('remind',r);toast('Time to log '+hit[1])}},30000);
-function applyBg(v){document.documentElement.dataset.bg=v||'light';const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#f4f3ee':v==='navy'?'#070b16':v==='warm'?'#120d09':'#070807'}
+function applyBg(v){document.documentElement.dataset.bg=v||'light';G.set('lastBg',v||'light');const m=document.querySelector('meta[name=theme-color]');if(m)m.content=v==='light'?'#f4f3ee':v==='navy'?'#070b16':v==='warm'?'#120d09':'#070807'}
 
 function planHome(){const k=target(),pl=S.get('plan_'+TK,null),M=(pl&&pl.meals)||[];
  $('mpSub').textContent=M.length?'Today · '+Math.round(M.reduce((a,m)=>a+num(m.kcal),0))+' of '+k.toLocaleString()+' kcal':'Meals sized to your '+k.toLocaleString()+' kcal target';
@@ -624,8 +662,6 @@ rvEl.addEventListener('scroll',()=>{clearTimeout(rvEl._t);rvEl._t=setTimeout(win
 const openRec=ix=>{go('plan');setTimeout(()=>{const e=$('rec-'+ix);if(e){e.scrollIntoView({behavior:'smooth',block:'start'});e.classList.remove('hl');void e.offsetWidth;e.classList.add('hl')}},60)};
 rvEl.onclick=e=>{const c=e.target.closest('[data-rid]');if(c)openRec(+c.dataset.rid)};
 rvEl.onkeydown=e=>{if(e.key==='Enter'){const c=e.target.closest('[data-rid]');if(c)openRec(+c.dataset.rid)}};
-applyBg(P().bg);
-render();window.rvDots();planHome();
 
 /* ---- accounts (on-device) ---- */
 async function hash(pw,salt){const t=new TextEncoder().encode(salt+':'+pw);if(crypto.subtle){const h=await crypto.subtle.digest('SHA-256',t);return[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('')}let h=0;for(const c of t)h=(h*31+c)|0;return String(h)}
@@ -648,9 +684,101 @@ function account(){const p=P(),A=G.get('accounts',{}),em=Object.keys(A).find(k=>
  $('ac_p').onclick=profileSheet;
  const out=()=>{G.set('session',null);location.reload()};$('ac_o').onclick=out;$('ac_s').onclick=out;
  let arm=0;$('ac_d').onclick=()=>{if(!arm){arm=1;$('ac_d').textContent='Tap again to delete account and all its data';return}try{Object.keys(localStorage).filter(k=>k.startsWith(NS())).forEach(k=>localStorage.removeItem(k))}catch(_){}delete A[em];G.set('accounts',A);out()}}
-$('av').onclick=account;
-if(!UID){$('auth').hidden=false;aSet(Object.keys(G.get('accounts',{})).length?'in':'up')}
-else if(!P().ht)setTimeout(profileSheet,400);
+
+/* ---- online auth ---- */
+let aRole='client';
+$('aRole').onclick=e=>{const r=e.target.dataset.r;if(!r)return;aRole=r;$('aRole').querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.r===r))};
+const localSubmit=$('aForm').onsubmit;
+if(sb){$('aFoot').textContent='Your account is online, so you can log in from any device.';
+ $('aForm').onsubmit=async e=>{e.preventDefault();const em=$('aEmail').value.trim().toLowerCase(),pw=$('aPass').value;$('aErr').style.color='var(--red)';
+  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em))return $('aErr').textContent='Enter a valid email.';
+  if(pw.length<6)return $('aErr').textContent='Password must be at least 6 characters.';
+  $('aGo').disabled=true;$('aErr').textContent='';
+  try{if(aMode==='up'){const nm=$('aName').value.trim();if(!nm){$('aGo').disabled=false;return $('aErr').textContent='Enter your name.'}
+    const r=await sb.auth.signUp({email:em,password:pw,options:{data:{name:nm,role:aRole}}});if(r.error)throw r.error;
+    if(!r.data.session){$('aErr').style.color='var(--grn)';$('aErr').textContent='Check your email to confirm your account, then log in.';aSet('in');$('aGo').disabled=false;return}
+    G.set('session',r.data.user.id);location.reload()}
+   else{const r=await sb.auth.signInWithPassword({email:em,password:pw});if(r.error)throw r.error;G.set('session',r.data.user.id);location.reload()}}
+  catch(err){$('aErr').textContent=/Invalid login/i.test(err.message||'')?'Wrong email or password.':/registered/i.test(err.message||'')?'An account with this email exists. Log in instead.':(err.message||'Something went wrong.');$('aGo').disabled=false}}}
+async function logout(){if(sb){await flush();await sb.auth.signOut()}G.set('session',null);location.reload()}
+function accountOnline(){const p=P();
+ open(`<div class="acct"><div class="av">${esc(((ME&&ME.name)||p.name||'P')[0].toUpperCase())}</div><h2 style="margin:0">${esc((ME&&ME.name)||p.name||'')}</h2><p class="hint">${esc(SBU.email||'')} · ${ME&&ME.role==='coach'?'Coach':'Client'}</p></div>
+ <div class="alist">${ME&&ME.role==='coach'?'':'<button id="ac_p">Edit profile & goals <span>›</span></button><button id="ac_c">My coach <span>›</span></button>'}<button id="ac_o" style="color:var(--red)">Log out <span>›</span></button></div>
+ <p class="hint" style="margin-top:14px">Your data is saved online and on this device.</p>`);
+ if($('ac_p'))$('ac_p').onclick=profileSheet;if($('ac_c'))$('ac_c').onclick=()=>{close();go('coach')};$('ac_o').onclick=logout}
+
+/* ---- client: my coach ---- */
+const ago=t=>{const m=Math.round((Date.now()-new Date(t))/6e4);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' d ago'};
+async function myCoach(){const B=$('myCoach');if(!B)return;
+ if(!sb||!SBU){B.innerHTML='<div class="card"><b>Personal coach</b><p class="hint" style="margin-top:4px">Coaches need online accounts. Use the Plate Check website to join a coach.</p></div>';return}
+ const me=(await sb.from('profiles').select('coach_id').eq('id',SBU.id).single()).data||{};
+ if(!me.coach_id){B.innerHTML=`<div class="card"><b style="font-size:17px">Join your coach</b><p class="hint" style="margin:4px 0 10px">Enter the code your coach gave you. They'll see your meals, steps, water, sleep and weight, and can send you notes.</p><div style="display:flex;gap:8px"><input id="jc" placeholder="COACH-XXXXX" autocapitalize="characters" style="text-transform:uppercase"><button class="go" id="jcGo" style="margin:0;width:auto;padding:0 18px">Join</button></div><p class="hint" id="jcE" style="color:var(--red);margin-top:6px"></p></div>`;
+  $('jcGo').onclick=async()=>{const c=$('jc').value.trim();if(!c)return;$('jcGo').disabled=true;const r=await sb.rpc('join_coach',{code:c});if(r.error){$('jcE').textContent=/No coach/.test(r.error.message)?'No coach found with that code.':r.error.message;$('jcGo').disabled=false;return}await flush();toast('Joined '+(r.data&&r.data.name||'your coach'));myCoach()};return}
+ const c=(await sb.from('profiles').select('id,name,email').eq('id',me.coach_id).single()).data||{name:'Your coach'};
+ const n=(await sb.from('coach_notes').select('body,created_at').eq('client_id',SBU.id).order('created_at',{ascending:false}).limit(20)).data||[];
+ B.innerHTML=`<div class="card"><div style="display:flex;gap:12px;align-items:center"><div class="av" style="width:52px;height:52px">${esc((c.name||'C')[0].toUpperCase())}</div><div style="flex:1;min-width:0"><span class="hint">Your coach</span><b style="display:block;font-size:18px">${esc(c.name||'Coach')}</b><span class="hint">${esc(c.email||'')}</span></div></div>
+ <h3 style="font-size:15px;margin:14px 0 2px">Notes from your coach</h3>${n.length?n.map(x=>`<div class="note">${esc(x.body)}<small>${ago(x.created_at)}</small></div>`).join(''):'<p class="hint">No notes yet.</p>'}
+ <button class="ghost" id="lc" style="width:100%;margin-top:14px">Leave this coach</button></div>`;
+ let arm=0;$('lc').onclick=async()=>{if(!arm){arm=1;$('lc').textContent='Tap again to leave';return}await sb.rpc('leave_coach');myCoach()}}
+
+/* ---- coach dashboard ---- */
+const dayK=o=>{const d=new Date();d.setDate(d.getDate()-o);return key(d)};
+let CL=[],CD={},CK={};
+async function coachMode(){document.body.classList.add('coach');document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-cd'));
+ $('cdName').textContent=ME.name||'Coach';$('cdAv').textContent=(ME.name||'C')[0].toUpperCase();$('cdCode').textContent=ME.coach_code||'—';
+ $('cdAv').onclick=accountOnline;$('cdCopy').onclick=()=>copy(`Join me on Plate Check: open the app, go to the Coach tab and enter code ${ME.coach_code}`);
+ $('ccBack').onclick=()=>{document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-cd'));scrollTo(0,0)};
+ const cl=await sb.from('profiles').select('id,name,email,created_at').eq('coach_id',ME.id).order('name');CL=cl.data||[];
+ $('cdCount').textContent=CL.length?CL.length+' client'+(CL.length>1?'s':''):'';
+ if(!CL.length){$('cdList').innerHTML='<div class="card"><b>No clients yet</b><p class="hint" style="margin-top:4px">Share your coach code. When a client enters it, they appear here.</p></div>';return}
+ const ids=CL.map(c=>c.id);
+ const dd=(await sb.from('daily').select('user_id,day,data').in('user_id',ids).gte('day',dayK(29))).data||[];
+ const kk=(await sb.from('kv').select('user_id,key,value').in('user_id',ids)).data||[];
+ CD={};dd.forEach(r=>{(CD[r.user_id]=CD[r.user_id]||{})[r.day]=r.data});CK={};kk.forEach(r=>{(CK[r.user_id]=CK[r.user_id]||{})[r.key]=r.value});
+ $('cdList').innerHTML=CL.map(c=>{const t=(CD[c.id]||{})[TK]||{},p=(CK[c.id]||{}).prof||{},k=target(p),inK=Math.round(sum(t.meals||[],'kcal')),W=(CK[c.id]||{}).weights||[],w=W[W.length-1];
+  const days=Object.keys(CD[c.id]||{}).sort(),last=days[days.length-1],act=last===TK?'var(--grn)':last&&last>=dayK(2)?'var(--org)':'var(--red)';
+  return`<button class="cl" data-c="${c.id}"><div class="av">${esc((c.name||'C')[0].toUpperCase())}</div><div style="min-width:0"><b>${esc(c.name||c.email)}</b><div class="st"><span>${inK} / ${k} kcal</span><span>${num(t.steps).toLocaleString()} steps</span><span>${((t.water||[]).reduce((a,b)=>a+num(b),0)/1000).toFixed(1)} L</span>${w?`<span>${num(w.kg).toFixed(1)} kg</span>`:''}</div></div><span title="Last active" class="dot" style="background:${act}"></span></button>`}).join('')+'<p class="hint">Dot: green = logged today, orange = in the last 2 days, red = inactive.</p>';
+ $('cdList').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>clientView(b.dataset.c))}
+async function clientView(id){const c=CL.find(x=>x.id===id)||{},D7=CD[id]||{},p=(CK[id]||{}).prof||{},W=(CK[id]||{}).weights||[],k=target(p),mt=macroT(k,p);
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-cc'));scrollTo(0,0);$('ccName').textContent=c.name||c.email||'Client';
+ const t=D7[TK]||{},meals=t.meals||[],inK=Math.round(sum(meals,'kcal'));
+ const rows=[];for(let i=0;i<7;i++){const dk=dayK(i),x=D7[dk]||{};rows.push(`<tr><td>${new Date(dk+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric'})}</td><td>${Math.round(sum(x.meals||[],'kcal'))}</td><td>${Math.round(sum(x.meals||[],'protein'))} g</td><td>${num(x.steps).toLocaleString()}</td><td>${((x.water||[]).reduce((a,b)=>a+num(b),0)/1000).toFixed(1)} L</td><td>${num(x.sleep)} h</td></tr>`)}
+ const MO={great:'#3dbb6b',good:'#a8b685',okay:'#f0c94a',low:'#ff8a1f',bad:'#ff4d4d'};
+ const mealHtml=['Breakfast','Lunch','Snack','Dinner'].map(mn=>{const ms=meals.filter(m=>m.meal===mn);if(!ms.length)return'';const its=ms.flatMap(itemsOf),ph=ms.flatMap(m=>(m.photos||[]).map(PU)).filter(u=>u.startsWith('data:image/'));
+  return`<div class="mc"><div class="mch"><b>${mn}</b><span class="hint">${Math.round(sum(its,'kcal'))} cal</span></div>${its.map(i=>`<div class="lr"><b class="ln">${esc(i.name)}</b><span class="lk">${Math.round(num(i.kcal))} cal</span><p class="ld">${i.g?esc(i.g)+' g · ':''}${Math.round(num(i.p))}g protein · ${Math.round(num(i.c))}g carbs · ${Math.round(num(i.f))}g fat</p></div>`).join('')}${ph.length?`<div class="thumbs">${ph.map(u=>`<div><img src="${u}" alt="${mn} photo" data-view="1"></div>`).join('')}</div>`:''}</div>`}).join('');
+ $('ccBody').innerHTML=`<p class="hint">${esc(c.email||'')}${p.goal?' · goal: '+esc({lose:'lose fat',gain:'build muscle',maintain:'maintain'}[p.goal]||p.goal):''}${p.tw?' · target '+esc(p.tw)+' kg':''}${p.diet?' · '+esc(p.diet):''}</p>
+ <div class="card" style="margin-top:12px"><div class="kv"><span>Today</span><b>${inK} / ${k} kcal</b></div><div class="mac">${[['Protein','protein','var(--red)'],['Carbs','carbs','var(--blue)'],['Fat','fat','var(--org)'],['Fibre','fiber','var(--grn)']].map(([l,f,col])=>{const v=Math.round(sum(meals,f));return`<div><span style="color:${col}">${l}</span><b>${v} / ${mt[f]} g</b><div class="bar"><i style="width:${Math.min(100,v/mt[f]*100)}%;background:${col}"></i></div></div>`}).join('')}</div>
+ <div class="kpi"><div><b>${num(t.steps).toLocaleString()}</b><span>steps</span></div><div><b>${((t.water||[]).reduce((a,b)=>a+num(b),0)/1000).toFixed(1)} L</b><span>water</span></div><div><b>${num(t.sleep)} h</b><span>sleep</span></div><div><b>${Math.round(num(t.work))}</b><span>workout kcal</span></div></div>
+ ${t.mood?`<p class="hint" style="margin-top:10px"><span class="dot" style="background:${MO[t.mood]||'#999'}"></span> Mood today: ${esc(t.mood)}</p>`:''}</div>
+ <div class="sh"><h2>Today's meals</h2></div>${mealHtml||'<div class="card"><p class="hint">Nothing logged today.</p></div>'}
+ <div class="sh"><h2>Last 7 days</h2></div><div class="card" style="overflow-x:auto"><table class="wkt"><tr><th>Day</th><th>kcal</th><th>Protein</th><th>Steps</th><th>Water</th><th>Sleep</th></tr>${rows.join('')}</table></div>
+ <div class="sh"><h2>Weight</h2></div><div class="card">${W.length?`<div class="kv"><span>Latest</span><b>${num(W[W.length-1].kg).toFixed(1)} kg</b></div><p class="hint">${W.slice(-10).map(w=>esc(w.d)+': '+num(w.kg).toFixed(1)).join(' · ')}</p>${p.tw?`<p class="hint" style="margin-top:6px">${(num(W[W.length-1].kg)-num(p.tw)).toFixed(1)} kg from target</p>`:''}`:'<p class="hint">No weight logged yet.</p>'}</div>
+ <div class="sh"><h2>Notes to ${esc((c.name||'client').split(' ')[0])}</h2></div><div class="card"><textarea id="nt" rows="3" placeholder="e.g. Great protein today! Add a 20-minute walk after dinner."></textarea><button class="go" id="ntGo">Send note</button><div id="ntL" style="margin-top:10px"></div></div>
+ <button class="ghost" id="rmC" style="width:100%;margin-top:16px;color:var(--red)">Remove client</button>`;
+ $('ccBody').querySelectorAll('[data-view]').forEach(im=>im.onclick=()=>viewPhoto(im.src,im.alt));
+ const loadN=async()=>{const n=(await sb.from('coach_notes').select('id,body,created_at').eq('client_id',id).order('created_at',{ascending:false}).limit(30)).data||[];$('ntL').innerHTML=n.map(x=>`<div class="note">${esc(x.body)}<small>${ago(x.created_at)}</small></div>`).join('')};loadN();
+ $('ntGo').onclick=async()=>{const b=$('nt').value.trim();if(!b)return;$('ntGo').disabled=true;const r=await sb.from('coach_notes').insert({coach_id:ME.id,client_id:id,body:b});$('ntGo').disabled=false;if(r.error)return toast('Could not send: '+r.error.message);$('nt').value='';toast('Note sent');loadN()};
+ let arm=0;$('rmC').onclick=async()=>{if(!arm){arm=1;$('rmC').textContent='Tap again to remove '+(c.name||'client');return}await sb.rpc('remove_client',{cid:id});coachMode()}}
+
+/* ---- start ---- */
+async function boot(){
+ if(sb){let sess=null;try{sess=(await sb.auth.getSession()).data.session}catch(e){}
+  if(!sess){$('auth').hidden=false;aSet('in');return}
+  SBU=sess.user;UID=SBU.id;G.set('session',UID);
+  try{ME=(await sb.from('profiles').select('*').eq('id',UID).single()).data}catch(e){}
+  ME=ME||{role:'client',name:''};
+  $('av').onclick=accountOnline;
+  if(ME.role==='coach'){applyBg(P().bg);coachMode();return}
+  await pull();
+  const p=P();if(!p.name&&ME.name){p.name=ME.name;p.email=SBU.email;S.set('prof',p)}
+ } else {
+  $('av').onclick=account;
+  if(!UID){$('auth').hidden=false;aSet(Object.keys(G.get('accounts',{})).length?'in':'up');return}
+ }
+ applyBg(P().bg);render();window.rvDots();planHome();{const pl=S.get('plan_'+TK,null);if(pl)planPage(pl)}myCoach();
+ if(!P().ht)setTimeout(profileSheet,400)}
+applyBg(G.get('lastBg',null)||'light');
+boot();
 }
 </script>
 </body></html>
